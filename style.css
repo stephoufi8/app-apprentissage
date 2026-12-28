@@ -1,0 +1,40 @@
+@font-face { font-family: "Hanken Grotesk"; src: url("polices/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("polices/newsreader-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --papier: #F5F5F2;
+  --encre: #1A1A1A;
+  --titres: "Hanken Grotesk", system-ui, sans-serif;
+  --lecture: "Newsreader", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --papier: #171716; --encre: #F2F1EC; }
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--papier); -webkit-text-size-adjust: 100%; }
+body { font-family: var(--titres); color: var(--encre); min-height: 100dvh; }
+
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 28px) 12px calc(env(safe-area-inset-bottom) + 28px);
+}
+h1 { font-size: 2.4rem; font-weight: 500; line-height: 1.05; letter-spacing: -.025em; max-width: 9em; padding: 0 12px 28px; }
+
+/* Les cartes se chevauchent : chaque carte recouvre le bas de la précédente. */
+#categories { list-style: none; padding: 0; }
+.carte {
+  display: flex;
+  min-height: 104px;
+  border-radius: 30px 30px 0 0;
+  overflow: hidden;
+  background: var(--dessin);
+}
+.carte + .carte { margin-top: -34px; }
+.carte:last-child { border-radius: 30px; min-height: 84px; }
+.carte span { padding: 20px 22px; }
+.carte .etat { padding: 25px 8px; }
+.nom { flex: 2; background: var(--fond); color: var(--texte-fond); font-size: 1.5rem; font-weight: 550; letter-spacing: -.01em; }
+.etat { flex: 1; color: var(--texte-dessin); font-size: 1.05rem; font-weight: 500; text-align: center; }
