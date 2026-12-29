@@ -63,3 +63,9 @@ export const prix = cadre("Une clé et un cube d’Habitat 67 posés sur des pi�
 export const restes = cadre("L’ancien pavillon de la France, devenu le casino, au bord de l’eau",
   o(292, 56, 22, B) + p("M58 214L82 92H264L288 214z", C) + n(15, (i) => p(`M${70 + i * 14.4} 214L${88 + i * 12} 84l5 0L${77 + i * 14.4} 214z`, i % 3 ? B : M)) + r(76, 70, 194, 18, P, 'rx="8"') + r(120, 48, 106, 22, C) + r(66, 128, 214, 7, P) + r(60, 170, 226, 7, P)
   + r(-200, 212, 746, 300, P) + r(150, 184, 46, 30, "#161616") + n(9, (i) => t(`M${14 + i * 38} ${240 + (i % 3) * 20}q9 -7 18 0t18 0`, M, 3)) + sphere(28, 180, 30, B));
+
+const bobine = (x, y) => o(x, y, 21, B) + o(x, y, 7, P) + n(3, (i) => o(x + 13 * Math.cos(i * 2.094 - 1.57), y + 13 * Math.sin(i * 2.094 - 1.57), 3.6, M));
+export const pari = cadre("Un gros ordinateur des années 60 imprime « non », à côté d’un calendrier coché",
+  r(-200, 262, 746, 260, P) + r(22, 58, 150, 206, M, 'rx="10"') + r(34, 72, 126, 62, P, 'rx="8"') + bobine(66, 103) + bobine(128, 103)
+  + n(4, (i) => n(6, (j) => o(46 + j * 20, 152 + i * 14, 3.8, (i * 5 + j * 3) % 4 ? C : B))) + r(48, 212, 98, 9, P, 'rx="4"') + p("M56 216H138V292l-10 -7l-10 7l-10 -7l-11 7l-10 -7l-10 7l-11 -7l-10 7z", B) + mot(97, 260, 25, P, "NON")
+  + `<g>${r(210, 116, 112, 124, B, 'rx="10"')}${r(210, 116, 112, 32, P, 'rx="10"')}${mot(266, 139, 18, B, "Avril")}${mot(266, 196, 44, P, "28")}${t("M244 217l15 13l32 -27", M, 7)}</g>` + r(222, 240, 88, 22, C));

@@ -5,29 +5,31 @@ import { memoire, garder } from "./memoire.js";
 import { glisser } from "./glisser.js";
 import { sonQuiz } from "./son.js";
 import { VIGNETTES } from "./lecons/vignettes.js";
-import { afficher, chevron, copier, couleurs, croix, dessin, el, externe, loupe, mention, pluriel, simplifier } from "./commun.js";
+import { afficher, chevron, couleurs, croix, dessin, el, externe, loupe, mention, simplifier } from "./commun.js";
 import { REGIONS } from "./geo/pays.js";
-import { etatRegion, jeu, region, vignetteRegion } from "./geographie.js";
+import { etatRegion, jeu, rappel, region, vignetteRegion } from "./geographie.js";
 import { appliquerMode } from "./reglages.js";
-import { gagnerLecon, moi, rattraper } from "./progression.js";
+import { gagnerLecon, moi, partDuMois, rattraper } from "./progression.js";
 
 /* ---------- Accueil ---------- */
 
 function accueil() {
   const cartes = CATEGORIES.map((c) => {
-    const lecons = LECONS.filter((l) => l.categorie === c.id);
-    const faites = lecons.filter((l) => memoire.terminees.includes(l.id)).length;
-    const etat = c.id === "geographie" ? "Jeu" : !lecons.length ? "Bientôt" : faites ? `${faites} sur ${lecons.length}` : pluriel(lecons.length, "leçon");
     return el("li", {}, el("a", { class: "carte", href: `#/c/${c.id}`, style: couleurs(c) },
-      el("span", {}, c.nom), el("small", {}, etat)));
+      el("span", {}, c.nom), partDuMois(c)));
   });
-  afficher([el("h1", {}, "Qu’est-ce qui te tente ?"), el("ul", { class: "cartes" }, ...cartes)], { onglet: "#/" });
+  const r = rappel();
+  afficher([el("h1", {}, "Qu’est-ce qui te tente ?"),
+    r ? el("a", { class: "rappel", href: `#/g/${r.id}`, style: couleurs(CATEGORIES.find((c) => c.id === "geographie")) },
+      el("small", {}, "Rappel du mois"), el("b", {}, `${memoire.journal.some((e) => e.c === "geographie") ? "Refais la" : "Fais une série de"} géographie : ${r.nom}`)) : null,
+    el("ul", { class: "cartes" }, ...cartes), el("p", { class: "note sous-cartes" }, "Chaque cercle montre la part du sujet dans tes points du mois.")].filter(Boolean), { onglet: "#/" });
 }
 
 // Un carré illustré, avec le titre et une ligne dessous. Sans lien, la leçon est à venir.
-function tuile({ image, titre, sous, href, style, vue }) {
+const etiquette = (c) => el("span", { class: "etiquette", style: couleurs(c) }, c.nom);
+function tuile({ image, titre, sous, href, style, vue, c }, avecCategorie) {
   const contenu = [el("span", { class: "vignette" }, image, vue ? el("i", { class: "vue", role: "img", "aria-label": "Terminée" }) : null, href ? null : el("em", {}, "À venir")),
-    el("b", {}, titre), el("small", {}, sous)];
+    el("b", {}, titre), el("small", {}, sous), avecCategorie ? etiquette(c) : null];
   return el("li", { style }, href ? el("a", { class: "tuile", href }, ...contenu) : el("div", { class: "tuile" }, ...contenu));
 }
 
@@ -36,8 +38,8 @@ function catalogue() {
   return CATEGORIES.flatMap((c) => {
     const style = couleurs(c);
     const pretes = LECONS.filter((l) => l.categorie === c.id).map((l) => ({
-      c, style, pret: true, image: dessin(l.vignette ?? l.couverture.replace("var(--fond)", "var(--clair)")), titre: l.titre, sous: `${l.minutes} min`, href: `#/l/${l.id}`, vue: memoire.terminees.includes(l.id),
-      mots: [c.nom, l.titre, ...l.ecrans.flatMap((e) => [e.nom, e.architecte, e.sous, e.annee, e.texte])],
+      c, style, pret: true, image: dessin(l.vignette ?? l.couverture.replace("var(--fond)", "var(--clair)")), titre: l.titre, sous: l.sous, href: `#/l/${l.id}`, vue: memoire.terminees.includes(l.id),
+      mots: [c.nom, l.titre, l.sous, ...l.ecrans.flatMap((e) => [e.nom, e.architecte, e.sous, e.annee, e.texte])],
     }));
     const regions = c.id !== "geographie" ? [] : REGIONS.map((r) => ({
       c, style, pret: true, image: vignetteRegion(r), titre: r.nom, sous: etatRegion(r), href: `#/g/${r.id}`,
@@ -48,7 +50,7 @@ function catalogue() {
   });
 }
 let derniereRecherche = "";
-const tuiles = (liste) => el("ul", { class: "tuiles" }, ...liste.map(tuile));
+const tuiles = (liste, avecCategorie = false) => el("ul", { class: "tuiles" }, ...liste.map((x) => tuile(x, avecCategorie)));
 
 function categorie(id) {
   const c = CATEGORIES.find((x) => x.id === id);
@@ -67,7 +69,7 @@ function decouvrir() {
   const resultats = el("div", { class: "resultats" });
   const champ = el("input", { type: "search", id: "recherche", value: derniereRecherche, autocomplete: "off", autocorrect: "off", enterkeyhint: "search", placeholder: "Chercher une leçon", "aria-label": "Chercher une leçon" });
   const section = (titre, contenu) => [el("h2", { class: "intertitre" }, titre), contenu];
-  const texte = (liste) => el("ul", { class: "liste" }, ...liste.map((x) => el("li", {}, el("div", {}, el("span", {}, x)))));
+  const texte = (liste) => el("ul", { class: "liste" }, ...liste.map((x) => el("li", {}, el("div", {}, el("span", {}, x.s), x.c ? etiquette(x.c) : null))));
 
   function montrer() {
     derniereRecherche = champ.value;
@@ -76,11 +78,11 @@ function decouvrir() {
     const trouve = tout.filter((x) => garde(...x.mots));
     // Les régions du jeu n'apparaissent que si on les cherche.
     const pretes = trouve.filter((x) => x.pret && (mots.length || x.c.id !== "geographie")), venir = trouve.filter((x) => !x.pret);
-    const autres = idees.filter((x) => garde(x.c.nom, x.s)).map((x) => x.s);
+    const autres = idees.filter((x) => garde(x.c.nom, x.s));
     const contenu = [
-      ...(pretes.length ? section("Prêtes", tuiles(pretes)) : []),
-      ...(venir.length ? section("À venir", tuiles(venir)) : []),
-      ...(!mots.length && demandes.length ? section("Tes demandes", texte(demandes)) : []),
+      ...(pretes.length ? section("Prêtes", tuiles(pretes, true)) : []),
+      ...(venir.length ? section("À venir", tuiles(venir, true)) : []),
+      ...(!mots.length && demandes.length ? section("Tes demandes", texte(demandes.map((s) => ({ s })))) : []),
       ...(autres.length ? section("Idées pas encore choisies", texte(autres)) : []),
     ];
     if (!contenu.length) contenu.push(el("p", { class: "note rien", role: "status" }, "Aucune leçon là-dessus pour l’instant. Demande-la dans la discussion du projet."));
@@ -165,14 +167,8 @@ function lecon(id) {
   }
 
   function discussion() {
-    const avis = el("p", { class: "avis", role: "status" });
-    const d = l.discussion;
-    return el("section", { class: "ecran" }, gain, el("h1", { class: "titre" }, "Pour en parler"),
-      ...[["À raconter", d.raconter], ["À demander", d.demander], ["À débattre", d.debattre]].map(([t, x]) =>
-        el("section", { class: "bulle" }, el("h2", {}, t), el("p", {}, x))),
-      el("button", { type: "button", class: "second", clic: async () => {
-        avis.textContent = await copier(d.approfondir) ? "Question copiée. Colle-la dans ton app Claude." : "La copie n’a pas marché. Réessaie.";
-      } }, "Approfondir"), avis,
+    return el("section", { class: "ecran" }, gain, el("h1", { class: "titre" }, "À débattre"),
+      el("section", { class: "bulle" }, el("p", {}, l.debattre)),
       el("a", { class: "bouton", href: `#/c/${c.id}` }, "Terminer"),
       el("h2", { class: "intertitre" }, "Sources"),
       el("ul", { class: "sources" }, ...l.sources.map(([t, u]) => el("li", {}, externe(t, u)))));

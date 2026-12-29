@@ -2,6 +2,7 @@
 import { CATEGORIES, PALETTES, appliquerCouleurs } from "./couleurs.js";
 import { memoire, garder, restaurer } from "./memoire.js";
 import { rattraper } from "./progression.js";
+import { sonQuiz } from "./son.js";
 import { el } from "./commun.js";
 
 /* ---------- Réglages ---------- */
@@ -30,8 +31,8 @@ export function reglages(change) {
     modes.replaceChildren(...[["auto", "Auto"], ["clair", "Clair"], ["sombre", "Sombre"]].map(([id, nom]) =>
       el("button", { type: "button", "aria-pressed": String(memoire.mode === id), clic: () => { garder({ mode: id }); rafraichir(); } }, nom)));
 
-    sons.replaceChildren(...[[false, "Avec"], [true, "Sans"]].map(([muet, nom]) =>
-      el("button", { type: "button", "aria-pressed": String(memoire.muet === muet), clic: () => { garder({ muet }); rafraichir(); } }, nom)));
+    sons.replaceChildren(...[[false, "Avec"], [true, "Sans"]].map(([sansSon, nom]) =>
+      el("button", { type: "button", "aria-pressed": String(memoire.sansSon === sansSon), clic: () => { garder({ sansSon }); rafraichir(); sonQuiz(true); } }, nom)));
 
     const intacte = !Object.keys(memoire.couleurs).length;
     palettes.replaceChildren(...PALETTES.map((p) => el("button", { type: "button", class: "palette", "aria-pressed": String(intacte && memoire.palette === p.id),

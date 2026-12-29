@@ -6,17 +6,23 @@ import { CATEGORIES } from "./couleurs.js";
 import { memoire, garder } from "./memoire.js";
 import { glisser } from "./glisser.js";
 import { sonQuiz } from "./son.js";
-import { gagnerSerie } from "./progression.js";
+import { gagnerSerie, jourDe } from "./progression.js";
 import { afficher, couleurs, croix, el, lien } from "./commun.js";
 
-// Deux niveaux : choisir parmi quatre réponses, ou l'écrire soi-même.
-export const MODES = [
+// Trois niveaux : quatre choix, la liste de toute la région, ou la réponse à écrire.
+// Chaque niveau garde ses propres résultats, sous « mode:pays ». Ne pas renommer ces modes.
+const MODES = [
   { id: "drapeau", nom: "Drapeaux" },
   { id: "carte", nom: "Sur la carte" },
   { id: "capitale", nom: "Capitales" },
 ];
-// Au niveau difficile, le même jeu sans choix, et une série où tout est mélangé.
-const DIFFICILE = [...MODES.map((m) => ({ id: `e-${m.id}`, nom: m.nom })), { id: "e-melange", nom: "Tout mélangé" }];
+const avecPrefixe = (x) => MODES.map((m) => ({ id: x + m.id, nom: m.nom }));
+const NIVEAUX = [
+  { id: "facile", nom: "Niveau 1", aide: "Quatre choix de réponse.", modes: MODES },
+  { id: "moyen", nom: "Niveau 2", aide: "La réponse est dans une liste de toute la région.", modes: avecPrefixe("l-") },
+  { id: "difficile", nom: "Niveau 3", aide: "Tu écris la réponse.", modes: [...avecPrefixe("e-"), { id: "e-melange", nom: "Tout mélangé" }] },
+];
+const TOUS = NIVEAUX.flatMap((n) => n.modes);
 const SERIE = 10;
 const teinte = () => CATEGORIES.find((c) => c.id === "geographie");
 
@@ -24,17 +30,34 @@ const teinte = () => CATEGORIES.find((c) => c.id === "geographie");
 const cle = (mode, p) => `${mode}:${p.id}`;
 const note = (mode, p) => memoire.geo[cle(mode, p)];
 const jouables = (r, mode) => (mode.endsWith("capitale") ? r.pays.filter((p) => p.capitale) : r.pays);
-export function bilan(mode, regions = REGIONS) {
-  const tous = regions.flatMap((r) => jouables(r, mode));
+function bilan(mode, r) {
+  const tous = jouables(r, mode);
   return { total: tous.length, sus: tous.filter((p) => note(mode, p) > 0).length, rates: tous.filter((p) => note(mode, p) === 0).length };
 }
 
-export const jauge = (sus, total) => el("i", { class: "jauge", "aria-hidden": "true" }, el("i", { style: { width: `${(100 * sus) / total}%` } }));
+const jauge = (sus, total) => el("i", { class: "jauge", "aria-hidden": "true" }, el("i", { style: { width: `${(100 * sus) / total}%` } }));
 
 export function etatRegion(r) {
-  const b = [...MODES, ...DIFFICILE].map((m) => bilan(m.id, [r]));
+  const b = TOUS.map((m) => bilan(m.id, r));
   const pct = Math.floor((100 * b.reduce((s, x) => s + x.sus, 0)) / b.reduce((s, x) => s + x.total, 0));
-  return pct ? `${pct} % acquis` : `${r.pays.length} pays`;
+  return pct ? `${pct} % acquis${aRefaire(r) ? ", à refaire" : ""}` : `${r.pays.length} pays`;
+}
+
+/* ---------- Le rappel du mois ---------- */
+
+const commencee = (r) => TOUS.some((m) => r.pays.some((p) => note(m.id, p) !== undefined));
+// Le jour de la dernière série dans cette région, ou "" si on ne le sait pas.
+const derniere = (r) => memoire.regions[r.id] ?? memoire.journal.findLast((e) => e.c === "geographie")?.d ?? "";
+const aRefaire = (r) => commencee(r) && derniere(r) <= jourDe(new Date(Date.now() - 30 * 864e5));
+
+// Une région à refaire, même si tout est réussi : une fois par mois, et chaque région après 30 jours.
+export function rappel() {
+  const ordre = REGIONS.filter(commencee).sort((a, b) => derniere(a).localeCompare(derniere(b)));
+  const vieille = ordre.find(aRefaire);
+  if (vieille) return vieille;
+  const mois = jourDe(new Date()).slice(0, 7);
+  const faite = memoire.journal.some((e) => e.c === "geographie" && e.d.startsWith(mois)) || Object.values(memoire.regions).some((d) => d.startsWith(mois));
+  return faite ? null : ordre[0] ?? REGIONS[0];
 }
 
 export function vignetteRegion(r) {
@@ -78,20 +101,22 @@ export async function region(id) {
   const k = await chargerCarte(id);
   if (location.hash !== ici) return;
   const niveaux = el("div", { class: "segments", role: "group", "aria-label": "Niveau" });
+  const aide = el("p", { class: "note" });
   const jeux = el("ul", { class: "liste modes" });
   function rafraichir() {
-    const dur = memoire.niveau === "difficile";
-    niveaux.replaceChildren(...[["facile", "Choix de réponses"], ["difficile", "Sans choix"]].map(([n, nom]) =>
-      el("button", { type: "button", "aria-pressed": String(memoire.niveau === n), clic: () => { garder({ niveau: n }); rafraichir(); } }, nom)));
-    jeux.replaceChildren(...(dur ? DIFFICILE : MODES).map((m) => {
-      const b = bilan(m.id, [r]);
+    const niveau = NIVEAUX.find((n) => n.id === memoire.niveau) ?? NIVEAUX[0];
+    aide.textContent = niveau.aide;
+    niveaux.replaceChildren(...NIVEAUX.map((n) =>
+      el("button", { type: "button", "aria-pressed": String(n === niveau), clic: () => { garder({ niveau: n.id }); rafraichir(); } }, n.nom)));
+    jeux.replaceChildren(...niveau.modes.map((m) => {
+      const b = bilan(m.id, r);
       return el("li", {}, el("a", { href: `#/g/${id}/${m.id}` },
         el("span", {}, m.nom, b.rates ? el("small", {}, `${b.rates} à revoir`) : null),
         el("small", {}, `${b.sus} sur ${b.total}`), jauge(b.sus, b.total)));
     }));
   }
   rafraichir();
-  afficher([lien("‹ Géographie", "#/c/geographie"), el("h1", {}, r.nom), carte(k), niveaux, jeux], { style: couleurs(teinte()) });
+  afficher([lien("‹ Géographie", "#/c/geographie"), el("h1", {}, r.nom), carte(k), niveaux, aide, jeux], { style: couleurs(teinte()) });
 }
 
 /* ---------- Le jeu ---------- */
@@ -126,7 +151,7 @@ function propositions(r, mode, p) {
 
 export async function jeu(id, mode) {
   const r = REGIONS.find((x) => x.id === id);
-  if (!r || ![...MODES, ...DIFFICILE].some((m) => m.id === mode)) { location.hash = "#/c/geographie"; return; }
+  if (!r || !TOUS.some((m) => m.id === mode)) { location.hash = "#/c/geographie"; return; }
   const ici = location.hash;
   const k = await chargerCarte(id);
   if (location.hash !== ici) return;
@@ -140,13 +165,11 @@ export async function jeu(id, mode) {
     el("a", { class: "icone", href: `#/g/${id}`, "aria-label": "Fermer le jeu" }, croix())));
   const piste = el("div", { class: "piste" });
 
-  const ecrit = mode.startsWith("e-");
-
   function question(p) {
     // Une série mélangée tire au hasard ce qu'elle demande.
     const type = mode === "e-melange"
       ? melanger(p.capitale ? ["drapeau", "carte", "capitale", "inverse"] : ["drapeau", "carte"])[0]
-      : mode.replace("e-", "");
+      : mode.replace(/^[el]-/, "");
     const attendu = type === "capitale" ? "capitale" : "nom";
     const suite = el("div", { class: "suite", role: "status" });
     const reponses = el("div", { class: "reponses" });
@@ -156,8 +179,11 @@ export async function jeu(id, mode) {
       capitale: () => [el("div", { class: "nom-pays" }, drapeau(p, "mini"), el("h1", {}, p.nom)), el("p", { class: "lecture" }, "Quelle est la capitale ?")],
       inverse: () => [el("div", { class: "nom-pays" }, el("h1", {}, p.capitale)), el("p", { class: "lecture" }, "De quel pays est-ce la capitale ?")],
     }[type]();
+    const ligne = (t, c) => el("p", { class: `choix ${c}` }, t);
     const section = el("section", { class: "ecran jeu", "data-attend": "oui" }, ...enonce, reponses, suite);
-    ecrit ? champLibre() : choixMultiple();
+    if (mode.startsWith("e-")) champLibre();
+    else if (mode.startsWith("l-")) listeDeroulante();
+    else choixMultiple();
     return section;
 
     function choixMultiple() {
@@ -174,6 +200,20 @@ export async function jeu(id, mode) {
       reponses.append(...boutons);
     }
 
+    // Toute la région, en ordre alphabétique.
+    function listeDeroulante() {
+      const noms = jouables(r, mode).map((x) => x[attendu]).sort((a, b) => a.localeCompare(b, "fr"));
+      const liste = el("select", { "aria-label": "Ta réponse" },
+        el("option", { value: "" }, attendu === "capitale" ? "Choisis la capitale" : "Choisis le pays"), ...noms.map((n) => el("option", { value: n }, n)));
+      const valider = el("button", { type: "button", class: "ajouter", disabled: true, clic: () => {
+        const juste = liste.value === p[attendu];
+        reponses.replaceChildren(...(juste ? [] : [ligne(liste.value, "ratee")]), ligne(p[attendu], "bonne"));
+        conclure(juste);
+      } }, "OK");
+      liste.addEventListener("change", () => { valider.disabled = !liste.value; });
+      reponses.append(el("div", { class: "ecrire derouler" }, liste, valider));
+    }
+
     function champLibre() {
       const champ = el("input", { type: "text", autocomplete: "off", autocorrect: "off", autocapitalize: "words", spellcheck: "false", enterkeyhint: "done",
         "aria-label": "Ta réponse", placeholder: attendu === "capitale" ? "Écris la capitale" : "Écris le pays" });
@@ -187,7 +227,6 @@ export async function jeu(id, mode) {
       function finir(texte) {
         champ.blur();
         const resultat = texte ? corriger(texte, p, attendu) : "non";
-        const ligne = (t, c) => el("p", { class: `choix ${c}` }, t);
         reponses.replaceChildren(...[texte && resultat === "non" ? ligne(texte, "ratee") : null, ligne(p[attendu], "bonne")].filter(Boolean));
         conclure(resultat !== "non", resultat === "presque" ? "Presque la bonne orthographe. " : "");
       }
@@ -220,7 +259,8 @@ export async function jeu(id, mode) {
 
   function fin() {
     navigator.storage?.persist?.();
-    const b = bilan(mode, [r]);
+    const b = bilan(mode, r);
+    garder({ regions: { ...memoire.regions, [id]: jourDe(new Date()) } });
     const points = gagnerSerie();
     return el("section", { class: "ecran" }, points ? el("p", { class: "gain" }, `+${points} points`) : null, el("h1", { class: "titre" }, rates.size ? `${reussis.size} sur ${serie.length} du premier coup` : "Tout bon du premier coup"),
       el("p", { class: "note" }, `Tu connais ${b.sus} sur ${b.total} dans cette région.`), jauge(b.sus, b.total),

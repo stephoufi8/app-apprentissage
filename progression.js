@@ -2,14 +2,13 @@
 import { CATEGORIES } from "./couleurs.js";
 import { memoire, garder } from "./memoire.js";
 import { LECONS } from "./lecons/index.js";
-import { MODES, bilan, jauge } from "./geographie.js";
 import { afficher, couleurs, el, pluriel } from "./commun.js";
 import { reglages } from "./reglages.js";
 
 const POINTS = { lecon: 10, parfait: 5, serie: 5 };
 
 // Le journal garde une ligne par leçon ou série : d = date, c = catégorie, l = leçon, p = points.
-const jourDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const jourDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const noter = (ligne) => garder({ journal: [...memoire.journal, { d: jourDe(new Date()), ...ligne }] });
 
 export function gagnerLecon(l, parfait) {
@@ -55,6 +54,16 @@ function anneau(lignes, epaisseur) {
   return e;
 }
 
+// Pour l'accueil : la part d'une catégorie dans les points du mois.
+export function partDuMois(c) {
+  const mois = jourDe(new Date()).slice(0, 7);
+  const lignes = memoire.journal.filter((e) => e.d.startsWith(mois));
+  const part = somme(lignes.filter((e) => e.c === c.id)) / (somme(lignes) || 1);
+  const e = el("span", { class: "part", role: "img", "aria-label": `${Math.round(100 * part)} % de tes points du mois` });
+  e.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/>${part ? `<circle class="plein" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${100 * part} 100"/>` : ""}</svg>`;
+  return e;
+}
+
 const nomMois = (m, format) => new Date(`${m}-15T12:00`).toLocaleDateString("fr-CA", format);
 
 function chiffres() {
@@ -97,16 +106,10 @@ function chiffres() {
       el("span", {}, el("i", { class: n ? "" : "zero", style: n ? { width: `calc((100% - 58px) * ${n / max})` } : {} }), el("small", {}, String(n)))));
   }));
 
-  const geo = el("div", { class: "geo", style: couleurs(CATEGORIES.find((c) => c.id === "geographie")) }, ...MODES.map((m) => {
-    const b = bilan(m.id);
-    return el("div", {}, el("span", {}, m.nom), el("small", {}, `${b.sus} sur ${b.total}`), jauge(b.sus, b.total));
-  }));
-
   return [el("h1", {}, `${points.toLocaleString("fr-CA")} point${points > 1 ? "s" : ""}`), semaine,
     el("p", { class: "note" }, faits.has(aujourdhui) ? "C’est fait pour aujourd’hui." : "Objectif du jour : une leçon ou une série de géographie."),
     grand, petits,
-    el("h2", {}, "Points par sujet"), totaux,
-    el("h2", {}, "Pays que tu connais"), geo];
+    el("h2", {}, "Points par sujet"), totaux];
 }
 
 export function moi() {

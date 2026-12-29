@@ -44,11 +44,6 @@ export function afficher(contenu, { style = {}, tons = {}, classe = "", onglet =
   scrollTo(0, 0);
 }
 
-export async function copier(texte) {
-  try { await navigator.clipboard.writeText(texte); return true; }
-  catch { return false; }
-}
-
 const icone = (d) => () => {
   const s = el("span");
   s.innerHTML = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="${d}"/></svg>`;

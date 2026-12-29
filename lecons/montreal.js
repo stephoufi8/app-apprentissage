@@ -7,6 +7,7 @@ export default {
   id: "montreal",
   categorie: "architecture",
   titre: "Neuf bâtiments de Montréal à connaître",
+  sous: "De Notre-Dame au Stade olympique",
   minutes: 5,
   couverture: d.montreal,
   ecrans: [
@@ -34,7 +35,7 @@ export default {
       texte: "C’est le pavillon des États-Unis à l’Expo 67. En mai 1976, sa peau en acrylique brûle, mais l’acier résiste. La sphère reste abandonnée quatorze ans, puis devient un musée en 1995." },
     { nom: "Westmount Square", annee: 1967, architecte: "Ludwig Mies van der Rohe", dessin: d.tours,
       photo: photo("westmount", "D. Benjamin Miller", "CC0", "Westmount_Square,_December_18,_2023.jpg"),
-      texte: "Mies a dirigé le Bauhaus, la célèbre école allemande. Ses tours noires, en métal et en verre fumé, reprennent celles qu’il a construites à Chicago. Aucun décor : la structure suffit." },
+      texte: "Mies a dirigé le Bauhaus, la célèbre école allemande. Ses tours noires, en métal et en verre fumé, reprennent celles qu’il a construites à Chicago. Il a aussi dessiné une station-service à L’Île-des-Sœurs, en 1969. C’est aujourd’hui un centre communautaire." },
     { nom: "Stade olympique", annee: 1976, architecte: "Roger Taillibert", dessin: d.olympique,
       photo: photo("stade", "Wilfredo Rodríguez", "CC0", "Aerial_view_of_Olympic_Stadium_of_Montreal.jpg"),
       texte: "Sa tour, penchée à 45 degrés, est la plus haute tour inclinée du monde. Prévue pour les Jeux de 1976, elle est finie en 1987. Son coût énorme lui vaut un surnom anglais : the Big Owe, la grosse dette. Elle est remboursée en 2006." },
@@ -57,12 +58,7 @@ export default {
       choix: ["Une", "Deux", "Trois"], bonne: 2,
       explication: "Le premier plan prévoyait trois tours identiques, disposées en triangle." },
   ],
-  discussion: {
-    raconter: "Mies van der Rohe a aussi dessiné une station-service à L’Île-des-Sœurs, en 1969. Elle est devenue un centre communautaire en 2011.",
-    demander: "Quel bâtiment de Montréal faudrait-il absolument garder, et lequel pourrait disparaître ?",
-    debattre: "Le nouveau toit du Stade olympique coûte 870 millions de dollars. Fallait-il payer, ou démolir le stade ?",
-    approfondir: "Je viens d’apprendre l’histoire de neuf bâtiments de Montréal : Notre-Dame, Sun Life, le pavillon principal de l’Université de Montréal, Place Ville Marie, la Tour de la Bourse, Habitat 67, la Biosphère, Westmount Square et le Stade olympique. Explique-moi pourquoi autant de grands architectes étrangers ont construit à Montréal dans les années 1960, et ce que les Québécois en pensaient. Réponds simplement, avec tes sources.",
-  },
+  debattre: "Le nouveau toit du Stade olympique coûte 870 millions de dollars. Fallait-il payer, ou démolir le stade ?",
   sources: [
     ["La seconde église Notre-Dame, Mémoires des Montréalais", "https://ville.montreal.qc.ca/memoiresdesmontrealais/une-nouvelle-eglise-paroissiale-la-seconde-eglise-notre-dame"],
     ["Sun Life Building, Wikipédia (en anglais)", "https://en.wikipedia.org/wiki/Sun_Life_Building"],
