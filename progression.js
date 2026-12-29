@@ -8,7 +8,7 @@ import { reglages } from "./reglages.js";
 const POINTS = { lecon: 10, parfait: 5, serie: 5 };
 
 // Le journal garde une ligne par leçon ou série : d = date, c = catégorie, l = leçon, p = points.
-export const jourDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const jourDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const noter = (ligne) => garder({ journal: [...memoire.journal, { d: jourDe(new Date()), ...ligne }] });
 
 export function gagnerLecon(l, parfait) {

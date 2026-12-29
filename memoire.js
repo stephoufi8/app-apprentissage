@@ -3,7 +3,7 @@
 // ni l'id d'une leçon, d'une catégorie ou d'un pays. Les nouveautés s'ajoutent à côté.
 const CLE = "connaissance";
 const VIDE = { terminees: [], choix: [], demandes: [], sansSon: false,
-  palette: "un", couleurs: {}, mode: "auto", geo: {}, niveau: "facile", journal: [], regions: {} };
+  palette: "un", couleurs: {}, mode: "auto", geo: {}, niveau: "facile", journal: [] };
 
 function lire() {
   try { return { ...structuredClone(VIDE), ...JSON.parse(localStorage.getItem(CLE)) }; }

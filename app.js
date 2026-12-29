@@ -7,7 +7,7 @@ import { sonQuiz } from "./son.js";
 import { VIGNETTES } from "./lecons/vignettes.js";
 import { afficher, chevron, couleurs, croix, dessin, el, externe, loupe, mention, simplifier } from "./commun.js";
 import { REGIONS } from "./geo/pays.js";
-import { etatRegion, jeu, rappel, region, vignetteRegion } from "./geographie.js";
+import { etatRegion, jeu, region, vignetteRegion } from "./geographie.js";
 import { appliquerMode } from "./reglages.js";
 import { gagnerLecon, moi, partDuMois, rattraper } from "./progression.js";
 
@@ -18,11 +18,8 @@ function accueil() {
     return el("li", {}, el("a", { class: "carte", href: `#/c/${c.id}`, style: couleurs(c) },
       el("span", {}, c.nom), partDuMois(c)));
   });
-  const r = rappel();
   afficher([el("h1", {}, "Qu’est-ce qui te tente ?"),
-    r ? el("a", { class: "rappel", href: `#/g/${r.id}`, style: couleurs(CATEGORIES.find((c) => c.id === "geographie")) },
-      el("small", {}, "Rappel du mois"), el("b", {}, `${memoire.journal.some((e) => e.c === "geographie") ? "Refais la" : "Fais une série de"} géographie : ${r.nom}`)) : null,
-    el("ul", { class: "cartes" }, ...cartes), el("p", { class: "note sous-cartes" }, "Chaque cercle montre la part du sujet dans tes points du mois.")].filter(Boolean), { onglet: "#/" });
+    el("ul", { class: "cartes" }, ...cartes), el("p", { class: "note sous-cartes" }, "Chaque cercle montre la part du sujet dans tes points du mois.")], { onglet: "#/" });
 }
 
 // Un carré illustré, avec le titre et une ligne dessous. Sans lien, la leçon est à venir.

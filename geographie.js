@@ -6,7 +6,7 @@ import { CATEGORIES } from "./couleurs.js";
 import { memoire, garder } from "./memoire.js";
 import { glisser } from "./glisser.js";
 import { sonQuiz } from "./son.js";
-import { gagnerSerie, jourDe } from "./progression.js";
+import { gagnerSerie } from "./progression.js";
 import { afficher, couleurs, croix, el, lien } from "./commun.js";
 
 // Trois niveaux : quatre choix, la liste de toute la région, ou la réponse à écrire.
@@ -40,24 +40,7 @@ const jauge = (sus, total) => el("i", { class: "jauge", "aria-hidden": "true" },
 export function etatRegion(r) {
   const b = TOUS.map((m) => bilan(m.id, r));
   const pct = Math.floor((100 * b.reduce((s, x) => s + x.sus, 0)) / b.reduce((s, x) => s + x.total, 0));
-  return pct ? `${pct} % acquis${aRefaire(r) ? ", à refaire" : ""}` : `${r.pays.length} pays`;
-}
-
-/* ---------- Le rappel du mois ---------- */
-
-const commencee = (r) => TOUS.some((m) => r.pays.some((p) => note(m.id, p) !== undefined));
-// Le jour de la dernière série dans cette région, ou "" si on ne le sait pas.
-const derniere = (r) => memoire.regions[r.id] ?? memoire.journal.findLast((e) => e.c === "geographie")?.d ?? "";
-const aRefaire = (r) => commencee(r) && derniere(r) <= jourDe(new Date(Date.now() - 30 * 864e5));
-
-// Une région à refaire, même si tout est réussi : une fois par mois, et chaque région après 30 jours.
-export function rappel() {
-  const ordre = REGIONS.filter(commencee).sort((a, b) => derniere(a).localeCompare(derniere(b)));
-  const vieille = ordre.find(aRefaire);
-  if (vieille) return vieille;
-  const mois = jourDe(new Date()).slice(0, 7);
-  const faite = memoire.journal.some((e) => e.c === "geographie" && e.d.startsWith(mois)) || Object.values(memoire.regions).some((d) => d.startsWith(mois));
-  return faite ? null : ordre[0] ?? REGIONS[0];
+  return pct ? `${pct} % acquis` : `${r.pays.length} pays`;
 }
 
 export function vignetteRegion(r) {
@@ -260,7 +243,6 @@ export async function jeu(id, mode) {
   function fin() {
     navigator.storage?.persist?.();
     const b = bilan(mode, r);
-    garder({ regions: { ...memoire.regions, [id]: jourDe(new Date()) } });
     const points = gagnerSerie();
     return el("section", { class: "ecran" }, points ? el("p", { class: "gain" }, `+${points} points`) : null, el("h1", { class: "titre" }, rates.size ? `${reussis.size} sur ${serie.length} du premier coup` : "Tout bon du premier coup"),
       el("p", { class: "note" }, `Tu connais ${b.sus} sur ${b.total} dans cette région.`), jauge(b.sus, b.total),
