@@ -1,52 +1,12 @@
-import { CATEGORIES, texteLisible } from "./couleurs.js";
+import { CATEGORIES, appliquerCouleurs } from "./couleurs.js";
 import { SUJETS, CHOISIS } from "./sujets.js";
 import { LECONS } from "./lecons/index.js";
 import { memoire, garder } from "./memoire.js";
 import { glisser } from "./glisser.js";
-import { changerMuet, sonQuiz } from "./son.js";
-
-const page = document.querySelector("#page");
-const onglets = document.querySelector("#onglets");
-
-// Crée un élément. Le texte passe toujours par textContent, jamais par du HTML.
-function el(balise, options = {}, ...enfants) {
-  const { clic, style, ...attributs } = options;
-  const e = document.createElement(balise);
-  for (const [k, v] of Object.entries(attributs)) if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
-  for (const [k, v] of Object.entries(style ?? {})) e.style.setProperty(k, v);
-  if (clic) e.addEventListener("click", clic);
-  e.append(...enfants.filter((x) => x != null));
-  return e;
-}
-
-// Les dessins sont écrits dans l'app, donc on peut les insérer comme HTML.
-function dessin(svg) {
-  const e = el("div", { class: "dessin" });
-  e.innerHTML = svg;
-  return e;
-}
-
-const couleurs = (c) => ({ "--fond": c.fond, "--texte": texteLisible(c.fond) });
-const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
-const externe = (texte, href) => el("a", { href, target: "_blank", rel: "noopener" }, texte);
-const mention = (p) => ["Photo : ", externe(p.auteur, p.page), ", ", externe(p.licence === "CC0" ? "CC0" : `CC ${p.licence}`, p.lienLicence)];
-const lien = (texte, href) => el("a", { class: "retour", href }, texte);
-
-function afficher(contenu, { style = {}, tons = {}, classe = "", onglet = null } = {}) {
-  page.replaceChildren(...contenu);
-  page.className = classe;
-  document.body.removeAttribute("style");
-  for (const [k, v] of Object.entries(style)) document.body.style.setProperty(k, v);
-  page.removeAttribute("style");
-  for (const [k, v] of Object.entries(tons)) page.style.setProperty(k, v);
-  document.body.classList.toggle("colore", Boolean(style["--fond"]));
-  onglets.hidden = !onglet;
-  for (const a of onglets.children) {
-    if (a.getAttribute("href") === onglet) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  }
-  scrollTo(0, 0);
-}
+import { sonQuiz } from "./son.js";
+import { afficher, boutonMuet, copier, couleurs, croix, dessin, el, externe, lien, mention, pluriel } from "./commun.js";
+import { jeu, listeRegions, region } from "./geographie.js";
+import { appliquerMode, progression, reglages } from "./reglages.js";
 
 /* ---------- Découvrir ---------- */
 
@@ -54,11 +14,12 @@ function accueil() {
   const cartes = CATEGORIES.map((c) => {
     const lecons = LECONS.filter((l) => l.categorie === c.id);
     const faites = lecons.filter((l) => memoire.terminees.includes(l.id)).length;
-    const etat = !lecons.length ? "Bientôt" : faites ? `${faites} sur ${lecons.length}` : pluriel(lecons.length, "leçon");
+    const etat = c.id === "geographie" ? "Jeu" : !lecons.length ? "Bientôt" : faites ? `${faites} sur ${lecons.length}` : pluriel(lecons.length, "leçon");
     return el("li", {}, el("a", { class: "carte", href: `#/c/${c.id}`, style: couleurs(c) },
       el("span", {}, c.nom), el("small", {}, etat)));
   });
-  afficher([el("h1", {}, "Qu’est-ce qui te tente ?"), el("ul", { class: "cartes" }, ...cartes)], { onglet: "#/" });
+  afficher([el("h1", {}, "Qu’est-ce qui te tente ?"), el("ul", { class: "cartes" }, ...cartes),
+    el("a", { class: "bouton second lien-couleurs", href: "#/reglages" }, "Changer les couleurs")], { onglet: "#/" });
 }
 
 function categorie(id) {
@@ -67,10 +28,11 @@ function categorie(id) {
   const lecons = LECONS.filter((l) => l.categorie === id);
   const contenu = [lien("‹ Retour", "#/"), el("h1", {}, c.nom)];
 
+  if (id === "geographie") contenu.push(el("p", { class: "note" }, "Choisis une région pour pratiquer."), listeRegions());
   if (lecons.length) {
     contenu.push(el("ul", { class: "liste" }, ...lecons.map((l) => el("li", {}, el("a", { href: `#/l/${l.id}` },
       el("span", {}, l.titre), el("small", {}, memoire.terminees.includes(l.id) ? "Vu" : `${l.minutes} min`))))));
-  } else {
+  } else if (id !== "geographie") {
     contenu.push(el("p", { class: "note" }, "Pas encore de leçon ici."));
   }
   if (CHOISIS[id]) {
@@ -144,24 +106,7 @@ function choisir() {
     el("div", { class: "pied" }, avis, envoyer)], { onglet: "#/choisir" });
 }
 
-async function copier(texte) {
-  try { await navigator.clipboard.writeText(texte); return true; }
-  catch { return false; }
-}
-
 /* ---------- Leçon ---------- */
-
-function boutonMuet() {
-  const b = el("button", { type: "button", class: "icone" });
-  const maj = () => {
-    b.setAttribute("aria-label", memoire.muet ? "Activer les sons" : "Couper les sons");
-    b.innerHTML = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 11v8h5l7 6V5l-7 6z"/>${memoire.muet
-      ? '<path d="M20.5 12l6 6M26.5 12l-6 6"/>' : '<path d="M20 11q3 4 0 8M23.5 7.5q6 7.5 0 15"/>'}</svg>`;
-  };
-  b.addEventListener("click", () => { changerMuet(); maj(); });
-  maj();
-  return b;
-}
 
 function lecon(id) {
   const l = LECONS.find((x) => x.id === id);
@@ -258,21 +203,20 @@ function lecon(id) {
   afficher([haut, piste, cachees], { classe: "lecon", tons: couleurs(c) });
 }
 
-function croix() {
-  const s = el("span");
-  s.innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 8l14 14M22 8L8 22"/></svg>';
-  return s;
-}
-
 /* ---------- Navigation ---------- */
 
 function route() {
-  const [, ou, id] = location.hash.split("/");
+  const [, ou, id, mode] = location.hash.split("/");
   if (ou === "c") categorie(id);
   else if (ou === "l") lecon(id);
+  else if (ou === "g") mode ? jeu(id, mode) : region(id);
   else if (ou === "choisir") choisir();
+  else if (ou === "progression") progression();
+  else if (ou === "reglages") reglages();
   else accueil();
 }
+appliquerCouleurs();
+appliquerMode();
 addEventListener("hashchange", route);
 route();
 
@@ -280,7 +224,7 @@ if ("serviceWorker" in navigator) {
   // Quand une nouvelle version arrive, recharge l'accueil pour la montrer tout de suite.
   const dejaInstallee = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (dejaInstallee && !location.hash.startsWith("#/l/")) location.reload();
+    if (dejaInstallee && !document.querySelector("#page.lecon")) location.reload();
   });
   navigator.serviceWorker.register("sw.js");
 }

@@ -15,8 +15,10 @@
   --bas: env(safe-area-inset-bottom);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --papier: #171716; --encre: #F2F1EC; --discret: #A9A8A1; --trait: #44443F; --bouton: #F2F1EC; --sur-bouton: #171716; }
+  :root:not([data-mode="clair"]) { --papier: #171716; --encre: #F2F1EC; --discret: #A9A8A1; --trait: #44443F; --bouton: #F2F1EC; --sur-bouton: #171716; }
 }
+:root[data-mode="clair"] { color-scheme: light; }
+:root[data-mode="sombre"] { color-scheme: dark; --papier: #171716; --encre: #F2F1EC; --discret: #A9A8A1; --trait: #44443F; --bouton: #F2F1EC; --sur-bouton: #171716; }
 
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
@@ -37,7 +39,7 @@ h1 { font-size: 2.4rem; font-weight: 500; line-height: 1.05; letter-spacing: -.0
 h2 { font-size: 1.25rem; font-weight: 600; }
 .note { font-size: 1.1rem; line-height: 1.4; }
 
-#onglets { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 44px; padding: 14px 22px calc(var(--bas) + 14px); background: var(--papier); }
+#onglets { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 30px; padding: 14px 16px calc(var(--bas) + 14px); background: var(--papier); }
 #onglets a { padding: 10px 2px 6px; font-size: 1.08rem; text-decoration: none; color: var(--discret); border-bottom: 3px solid transparent; }
 #onglets a[aria-current] { color: var(--encre); font-weight: 650; border-color: currentColor; }
 
@@ -144,3 +146,71 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .cachees button:focus-visible { width: auto; height: auto; padding: 14px; clip-path: none; background: var(--papier); }
 
 @media (prefers-reduced-motion: reduce) { .ecran, .image > * { transition: none !important; } }
+
+.bouton.second { display: grid; background: none; color: var(--encre); margin: 0 0 10px; }
+.lien-couleurs { margin-top: 24px !important; }
+
+/* Géographie */
+.geocarte { border-radius: 22px; overflow: hidden; background: oklch(from var(--fond) .95 calc(c * .35) h); }
+.geocarte svg { display: block; width: 100%; height: 100%; }
+.geocarte path { stroke: oklch(from var(--fond) .95 calc(c * .35) h); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.terre { fill: oklch(from var(--fond) .8 calc(c * .7) h); }
+.pays { fill: oklch(from var(--fond) .36 calc(c * 1.1) h); }
+.rond { fill: none; stroke: oklch(from var(--fond) .36 calc(c * 1.1) h); stroke-width: 3; vector-effect: non-scaling-stroke; }
+#page > .geocarte { margin-bottom: 18px; }
+#page > .geocarte svg { max-height: 42dvh; }
+.note + .liste { margin-top: 18px; }
+#page > .geocarte .pays { stroke-width: .7; }
+.modes a { flex-wrap: wrap; gap: 8px 16px; padding: 16px 0; font-size: 1.3rem; }
+.modes a span { flex: 1; }
+.modes span small { display: block; margin-top: 3px; font-weight: 500; }
+.jauge { display: block; width: 100%; height: 7px; border-radius: 4px; background: var(--trait); overflow: hidden; }
+.jauge i { display: block; height: 100%; border-radius: 4px; background: var(--encre); }
+.jeu .lecture { margin-bottom: 16px; }
+.drapeau { height: 25dvh; max-width: 100%; margin: 0 auto 20px; object-fit: contain; border-radius: 6px; }
+.jeu > .geocarte { height: 28dvh; margin-bottom: 18px; }
+.jeu .reponses { gap: 10px; margin-bottom: 16px; }
+.jeu .choix { min-height: 54px; padding: 8px 22px; }
+.jeu .suite { flex: 1 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.jeu .suite .geocarte { flex: 1 0 150px; max-height: 260px; }
+.mini { width: auto; height: auto; max-width: 84px; max-height: 56px; border-radius: 4px; object-fit: contain; }
+.suite .mini { max-width: 150px; max-height: 100px; align-self: flex-start; }
+.recap .mini { width: 60px; height: 40px; }
+.drapeau, .mini { filter: drop-shadow(0 0 .7px var(--encre)); }
+.nom-pays { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.nom-pays h1 { font-size: 1.75rem; font-weight: 600; margin: 0; }
+.ecran > .jauge { margin-top: 14px; }
+.ecran > .pousse { margin-top: auto; margin-bottom: 10px; }
+
+/* Progression */
+.rangs { margin: 0 -10px 24px; }
+.rang { background: var(--fond); color: var(--texte); --encre: var(--texte); --trait: color-mix(in srgb, var(--texte) 30%, transparent); border-radius: 24px; padding: 0 20px; margin-bottom: 6px; }
+.rang a { min-height: 58px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 1.25rem; font-weight: 550; text-decoration: none; }
+.points { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.points i, .legende-points i { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--encre); }
+.points .plein, .legende-points .plein { background: var(--encre); }
+.points .venir, .legende-points .venir { width: 8px; height: 8px; margin: 5px; border: 0; background: var(--encre); }
+.legende-points { display: flex; align-items: center; gap: 7px; margin-bottom: 18px; font-size: 1.05rem; }
+.legende-points i + i, .legende-points i:not(:first-child) { margin-left: 12px; }
+.geo { display: grid; gap: 14px; padding: 4px 0 20px; }
+.geo > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 1.05rem; }
+.geo small { font-size: 1rem; }
+
+/* Réglages */
+.reglages h2 { margin: 32px 0 14px; }
+.reglages h1 + h2 { margin-top: 0; }
+.segments { display: flex; border: 2px solid var(--encre); border-radius: 28px; padding: 3px; }
+.segments button { flex: 1; min-height: 46px; border-radius: 23px; font-weight: 600; }
+.segments [aria-pressed="true"] { background: var(--bouton); color: var(--sur-bouton); }
+.palette { width: 100%; padding: 14px 16px 16px; margin-bottom: 10px; border: 2px solid var(--trait); border-radius: 24px; text-align: left; font-size: 1.1rem; font-weight: 600; }
+.palette[aria-pressed="true"] { border-color: var(--encre); }
+.palette[aria-pressed="true"] > span:first-child::after { content: " ✓"; }
+.bande { display: flex; margin-top: 12px; border-radius: 14px; overflow: hidden; }
+.bande i { flex: 1; height: 44px; }
+.pastille { flex: none; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--encre) 30%, transparent); }
+.liste li > .nuancier { display: grid; grid-template-columns: repeat(6, 1fr); justify-items: center; gap: 12px; padding: 4px 0 20px; }
+.nuancier .pastille { width: 44px; height: 44px; padding: 0; }
+.nuancier [aria-pressed="true"] { outline: 3px solid var(--encre); outline-offset: 3px; }
+.nuancier label { grid-column: 1 / -1; width: 100%; display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 1.05rem; }
+.nuancier input { width: 64px; height: 44px; padding: 0; border: 0; background: none; }
+.reglages > .note { margin-bottom: 16px; }
