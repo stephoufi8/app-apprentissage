@@ -7,7 +7,7 @@ import { memoire, garder } from "./memoire.js";
 import { glisser } from "./glisser.js";
 import { sonQuiz } from "./son.js";
 import { gagnerSerie } from "./progression.js";
-import { afficher, boutonMuet, couleurs, croix, el, lien } from "./commun.js";
+import { afficher, couleurs, croix, el, lien } from "./commun.js";
 
 // Deux niveaux : choisir parmi quatre réponses, ou l'écrire soi-même.
 export const MODES = [
@@ -137,7 +137,7 @@ export async function jeu(id, mode) {
   let faites = 0;
   const barres = el("div", { class: "barres", role: "img" });
   const haut = el("header", { class: "haut" }, barres, el("div", { class: "outils" },
-    el("a", { class: "icone", href: `#/g/${id}`, "aria-label": "Fermer le jeu" }, croix()), boutonMuet()));
+    el("a", { class: "icone", href: `#/g/${id}`, "aria-label": "Fermer le jeu" }, croix())));
   const piste = el("div", { class: "piste" });
 
   const ecrit = mode.startsWith("e-");

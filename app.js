@@ -5,13 +5,13 @@ import { memoire, garder } from "./memoire.js";
 import { glisser } from "./glisser.js";
 import { sonQuiz } from "./son.js";
 import { VIGNETTES } from "./lecons/vignettes.js";
-import { afficher, boutonMuet, chevron, copier, couleurs, croix, dessin, el, externe, loupe, mention, pluriel, simplifier } from "./commun.js";
+import { afficher, chevron, copier, couleurs, croix, dessin, el, externe, loupe, mention, pluriel, simplifier } from "./commun.js";
 import { REGIONS } from "./geo/pays.js";
 import { etatRegion, jeu, region, vignetteRegion } from "./geographie.js";
-import { appliquerMode, reglages } from "./reglages.js";
-import { gagnerLecon, progression, rattraper } from "./progression.js";
+import { appliquerMode } from "./reglages.js";
+import { gagnerLecon, moi, rattraper } from "./progression.js";
 
-/* ---------- Découvrir ---------- */
+/* ---------- Accueil ---------- */
 
 function accueil() {
   const cartes = CATEGORIES.map((c) => {
@@ -21,8 +21,7 @@ function accueil() {
     return el("li", {}, el("a", { class: "carte", href: `#/c/${c.id}`, style: couleurs(c) },
       el("span", {}, c.nom), el("small", {}, etat)));
   });
-  afficher([el("h1", {}, "Qu’est-ce qui te tente ?"), el("ul", { class: "cartes" }, ...cartes),
-    el("a", { class: "bouton second lien-couleurs", href: "#/reglages" }, "Changer les couleurs")], { onglet: "#/" });
+  afficher([el("h1", {}, "Qu’est-ce qui te tente ?"), el("ul", { class: "cartes" }, ...cartes)], { onglet: "#/" });
 }
 
 // Un carré illustré, avec le titre et une ligne dessous. Sans lien, la leçon est à venir.
@@ -58,9 +57,9 @@ function categorie(id) {
   afficher([el("header", { class: "tete" }, el("a", { class: "icone", href: "#/", "aria-label": "Retour" }, chevron()), el("h1", {}, c.nom)), tuiles(liste)], { style: couleurs(c) });
 }
 
-/* ---------- Chercher ---------- */
+/* ---------- Découvrir ---------- */
 
-function chercher() {
+function decouvrir() {
   const tout = catalogue();
   const idees = Object.entries(SUJETS).flatMap(([id, l]) => l.map((s) => ({ s, c: CATEGORIES.find((c) => c.id === id) })));
   // Les demandes notées dans une ancienne version restent visibles.
@@ -92,7 +91,7 @@ function chercher() {
   // La touche « rechercher » ferme le clavier.
   barre.addEventListener("submit", (e) => { e.preventDefault(); champ.blur(); });
   montrer();
-  afficher([el("h1", {}, "Chercher"), barre, resultats], { onglet: "#/chercher" });
+  afficher([el("h1", {}, "Découvrir"), barre, resultats], { onglet: "#/decouvrir" });
 }
 
 /* ---------- Leçon ---------- */
@@ -105,7 +104,7 @@ function lecon(id) {
 
   const barres = el("div", { class: "barres", role: "img" }, ...etapes.slice(1).map(() => el("i")));
   const haut = el("header", { class: "haut" }, barres, el("div", { class: "outils" },
-    el("a", { class: "icone", href: `#/c/${c.id}`, "aria-label": "Fermer la leçon" }, croix()), boutonMuet()));
+    el("a", { class: "icone", href: `#/c/${c.id}`, "aria-label": "Fermer la leçon" }, croix())));
   const piste = el("div", { class: "piste" });
   const gain = el("p", { class: "gain", hidden: true });
   let justes = 0;
@@ -204,9 +203,8 @@ function route() {
   if (ou === "c") categorie(id);
   else if (ou === "l") lecon(id);
   else if (ou === "g") mode ? jeu(id, mode) : region(id);
-  else if (ou === "chercher") chercher();
-  else if (ou === "progression") progression();
-  else if (ou === "reglages") reglages();
+  else if (ou === "decouvrir") decouvrir();
+  else if (ou === "moi") moi();
   else accueil();
 }
 rattraper();

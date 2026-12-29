@@ -1,6 +1,4 @@
-import { memoire, garder } from "./memoire.js";
-
-export const changerMuet = () => garder({ muet: !memoire.muet });
+import { memoire } from "./memoire.js";
 
 let contexte;
 export function sonQuiz(juste) {

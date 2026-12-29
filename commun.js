@@ -1,7 +1,5 @@
 // Outils partagés par tous les écrans.
 import { texteLisible } from "./couleurs.js";
-import { memoire } from "./memoire.js";
-import { changerMuet } from "./son.js";
 
 const page = document.querySelector("#page");
 const onglets = document.querySelector("#onglets");
@@ -49,18 +47,6 @@ export function afficher(contenu, { style = {}, tons = {}, classe = "", onglet =
 export async function copier(texte) {
   try { await navigator.clipboard.writeText(texte); return true; }
   catch { return false; }
-}
-
-export function boutonMuet() {
-  const b = el("button", { type: "button", class: "icone" });
-  const maj = () => {
-    b.setAttribute("aria-label", memoire.muet ? "Activer les sons" : "Couper les sons");
-    b.innerHTML = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 11v8h5l7 6V5l-7 6z"/>${memoire.muet
-      ? '<path d="M20.5 12l6 6M26.5 12l-6 6"/>' : '<path d="M20 11q3 4 0 8M23.5 7.5q6 7.5 0 15"/>'}</svg>`;
-  };
-  b.addEventListener("click", () => { changerMuet(); maj(); });
-  maj();
-  return b;
 }
 
 const icone = (d) => () => {

@@ -1,8 +1,8 @@
-// L'écran des réglages.
+// Les réglages, au bas de l'onglet Moi.
 import { CATEGORIES, PALETTES, appliquerCouleurs } from "./couleurs.js";
 import { memoire, garder, restaurer } from "./memoire.js";
 import { rattraper } from "./progression.js";
-import { afficher, el, lien } from "./commun.js";
+import { el } from "./commun.js";
 
 /* ---------- Réglages ---------- */
 
@@ -16,8 +16,10 @@ export function appliquerMode() {
   sombre.content = mode === "clair" ? "#F5F5F2" : "#171716";
 }
 
-export function reglages() {
+// « change » est appelé quand les couleurs ou la progression ne sont plus les mêmes.
+export function reglages(change) {
   const modes = el("div", { class: "segments", role: "group", "aria-label": "Apparence" });
+  const sons = el("div", { class: "segments", role: "group", "aria-label": "Sons du quiz" });
   const palettes = el("div", { class: "palettes" });
   const categories = el("ul", { class: "liste" });
   let ouverte = null;
@@ -28,14 +30,17 @@ export function reglages() {
     modes.replaceChildren(...[["auto", "Auto"], ["clair", "Clair"], ["sombre", "Sombre"]].map(([id, nom]) =>
       el("button", { type: "button", "aria-pressed": String(memoire.mode === id), clic: () => { garder({ mode: id }); rafraichir(); } }, nom)));
 
+    sons.replaceChildren(...[[false, "Avec"], [true, "Sans"]].map(([muet, nom]) =>
+      el("button", { type: "button", "aria-pressed": String(memoire.muet === muet), clic: () => { garder({ muet }); rafraichir(); } }, nom)));
+
     const intacte = !Object.keys(memoire.couleurs).length;
     palettes.replaceChildren(...PALETTES.map((p) => el("button", { type: "button", class: "palette", "aria-pressed": String(intacte && memoire.palette === p.id),
-      clic: () => { garder({ palette: p.id, couleurs: {} }); ouverte = null; rafraichir(); } },
+      clic: () => { garder({ palette: p.id, couleurs: {} }); ouverte = null; rafraichir(); change(); } },
       el("span", {}, p.nom), el("span", { class: "bande" }, ...p.tons.map((t) => el("i", { style: { background: t } }))))));
 
     const tons = [...new Set(PALETTES.flatMap((p) => p.tons))];
     categories.replaceChildren(...CATEGORIES.map((c) => {
-      const changer = (t) => { garder({ couleurs: { ...memoire.couleurs, [c.id]: t.toUpperCase() } }); rafraichir(); };
+      const changer = (t) => { garder({ couleurs: { ...memoire.couleurs, [c.id]: t.toUpperCase() } }); rafraichir(); change(); };
       const ligne = el("button", { type: "button", "aria-expanded": String(ouverte === c.id), clic: () => { ouverte = ouverte === c.id ? null : c.id; rafraichir(); } },
         el("span", {}, c.nom), el("i", { class: "pastille", style: { background: c.fond } }));
       if (ouverte !== c.id) return el("li", {}, ligne);
@@ -54,6 +59,7 @@ export function reglages() {
       restaurer(await fichier.files[0].text());
       rattraper();
       rafraichir();
+      change();
       avis.textContent = "Ta progression est revenue.";
     } catch { avis.textContent = "Ce fichier ne vient pas de l’app."; }
     fichier.value = "";
@@ -71,13 +77,14 @@ export function reglages() {
   }
 
   rafraichir();
-  afficher([lien("‹ Progression", "#/progression"), el("h1", {}, "Réglages"),
-    el("h2", {}, "Apparence"), modes,
-    el("h2", {}, "Palette"), palettes,
-    el("h2", {}, "Une couleur à la fois"), categories,
-    el("h2", {}, "Sauvegarde"), el("p", { class: "note" }, "Tout reste dans ton iPhone. Garde une copie pour ne rien perdre si tu supprimes l’app."),
+  return [el("h2", { class: "partie" }, "Réglages"),
+    el("h3", {}, "Apparence"), modes,
+    el("h3", {}, "Sons du quiz"), sons,
+    el("h3", {}, "Palette"), palettes,
+    el("h3", {}, "Une couleur à la fois"), categories,
+    el("h3", {}, "Sauvegarde"), el("p", { class: "note" }, "Tout reste dans ton iPhone. Garde une copie pour ne rien perdre si tu supprimes l’app."),
     el("button", { type: "button", class: "bouton second", clic: sauvegarder }, "Sauvegarder une copie"),
     el("button", { type: "button", class: "bouton second", clic: () => fichier.click() }, "Reprendre une copie"), fichier, avis,
     el("p", { class: "credit" }, "Cartes : Natural Earth. Drapeaux : Wikimedia Commons, domaine public."),
-  ], { classe: "reglages" });
+  ];
 }

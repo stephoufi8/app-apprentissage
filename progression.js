@@ -1,9 +1,10 @@
-// Les points, l'objectif du jour et l'onglet Progression.
+// Les points, l'objectif du jour et l'onglet Moi.
 import { CATEGORIES } from "./couleurs.js";
 import { memoire, garder } from "./memoire.js";
 import { LECONS } from "./lecons/index.js";
 import { MODES, bilan, jauge } from "./geographie.js";
-import { afficher, couleurs, el } from "./commun.js";
+import { afficher, couleurs, el, pluriel } from "./commun.js";
+import { reglages } from "./reglages.js";
 
 const POINTS = { lecon: 10, parfait: 5, serie: 5 };
 
@@ -35,10 +36,12 @@ export function rattraper() {
 
 /* ---------- L'onglet ---------- */
 
+const somme = (lignes) => lignes.reduce((s, e) => s + e.p, 0);
+
 // Un cercle partagé entre les catégories, selon les points.
 function anneau(lignes, epaisseur) {
-  const total = lignes.reduce((s, e) => s + e.p, 0);
-  const parts = CATEGORIES.map((c) => ({ c, p: lignes.filter((e) => e.c === c.id).reduce((s, e) => s + e.p, 0) })).filter((x) => x.p);
+  const total = somme(lignes);
+  const parts = CATEGORIES.map((c) => ({ c, p: somme(lignes.filter((e) => e.c === c.id)) })).filter((x) => x.p);
   const ray = 50 - epaisseur / 2, tour = 2 * Math.PI * ray, vide = parts.length > 1 ? 1.4 : 0;
   let ou = 0;
   const arcs = parts.map(({ c, p }) => {
@@ -54,7 +57,7 @@ function anneau(lignes, epaisseur) {
 
 const nomMois = (m, format) => new Date(`${m}-15T12:00`).toLocaleDateString("fr-CA", format);
 
-export function progression() {
+function chiffres() {
   const { journal } = memoire;
   const maintenant = new Date();
   const aujourdhui = jourDe(maintenant);
@@ -67,7 +70,7 @@ export function progression() {
     return el("li", { class: `${faite ? "faite" : ""} ${jour === aujourdhui ? "jour" : ""}`.trim(), "aria-label": `${d.toLocaleDateString("fr-CA", { weekday: "long" })}${faite ? ", fait" : ""}` }, el("i"), lettre);
   }));
 
-  const points = journal.reduce((s, e) => s + e.p, 0);
+  const points = somme(journal);
   const ceMois = aujourdhui.slice(0, 7);
   const mois = [...new Set([ceMois, ...journal.map((e) => e.d.slice(0, 7))])].sort().reverse();
   let choisi = ceMois;
@@ -75,23 +78,23 @@ export function progression() {
   const petits = el("div", { class: "mois", role: "group", "aria-label": "Mois" });
   const duMois = (m) => journal.filter((e) => e.d.startsWith(m));
   function montrer() {
-    const lignes = duMois(choisi), n = lignes.filter((e) => e.l).length;
+    const lignes = duMois(choisi), total = somme(lignes), lecons = lignes.filter((e) => e.l).length, series = lignes.length - lecons;
     const a = anneau(lignes, 13);
     a.classList.add("grand");
-    a.append(el("div", {}, el("b", {}, String(n)), el("span", {}, n > 1 ? "leçons" : "leçon"), el("span", {}, `en ${nomMois(choisi, { month: "long" })}`)));
-    grand.replaceChildren(a);
+    a.append(el("div", {}, el("b", {}, String(total)), el("span", {}, total > 1 ? "points" : "point"), el("span", {}, `en ${nomMois(choisi, { month: "long" })}`)));
+    grand.replaceChildren(a, el("p", { class: "note detail" }, [pluriel(lecons, "leçon"), ...(series ? [`${pluriel(series, "série")} de géographie`] : [])].join(" et ")));
     petits.replaceChildren(...mois.map((m) => el("button", { type: "button", "aria-pressed": String(m === choisi), clic: () => { choisi = m; const x = petits.scrollLeft; montrer(); petits.scrollLeft = x; } },
       anneau(duMois(m), 20), nomMois(m, { month: "short" }))));
   }
   petits.hidden = mois.length < 2;
   montrer();
 
-  const compte = Object.fromEntries(CATEGORIES.map((c) => [c.id, journal.filter((e) => e.l && e.c === c.id).length]));
+  const compte = Object.fromEntries(CATEGORIES.map((c) => [c.id, somme(journal.filter((e) => e.c === c.id))]));
   const max = Math.max(1, ...Object.values(compte));
-  const totaux = el("ul", { class: "totaux" }, ...CATEGORIES.filter((c) => c.id !== "geographie" || compte.geographie).map((c) => {
+  const totaux = el("ul", { class: "totaux" }, ...CATEGORIES.map((c) => {
     const n = compte[c.id];
     return el("li", { style: couleurs(c) }, el("a", { href: `#/c/${c.id}` }, c.nom,
-      el("span", {}, el("i", { class: n ? "" : "zero", style: n ? { width: `calc((100% - 46px) * ${n / max})` } : {} }), el("small", {}, String(n)))));
+      el("span", {}, el("i", { class: n ? "" : "zero", style: n ? { width: `calc((100% - 58px) * ${n / max})` } : {} }), el("small", {}, String(n)))));
   }));
 
   const geo = el("div", { class: "geo", style: couleurs(CATEGORIES.find((c) => c.id === "geographie")) }, ...MODES.map((m) => {
@@ -99,10 +102,17 @@ export function progression() {
     return el("div", {}, el("span", {}, m.nom), el("small", {}, `${b.sus} sur ${b.total}`), jauge(b.sus, b.total));
   }));
 
-  afficher([el("h1", {}, `${points.toLocaleString("fr-CA")} point${points > 1 ? "s" : ""}`), semaine,
+  return [el("h1", {}, `${points.toLocaleString("fr-CA")} point${points > 1 ? "s" : ""}`), semaine,
     el("p", { class: "note" }, faits.has(aujourdhui) ? "C’est fait pour aujourd’hui." : "Objectif du jour : une leçon ou une série de géographie."),
     grand, petits,
-    el("h2", {}, "Toutes tes leçons"), totaux,
-    el("h2", {}, "Géographie"), geo,
-    el("a", { class: "bouton second", href: "#/reglages" }, "Couleurs et réglages")], { onglet: "#/progression", classe: "progression" });
+    el("h2", {}, "Points par sujet"), totaux,
+    el("h2", {}, "Pays que tu connais"), geo];
+}
+
+export function moi() {
+  const haut = el("div");
+  const montrer = () => haut.replaceChildren(...chiffres());
+  montrer();
+  // Un changement de couleur ou une copie reprise se voit aussitôt dans les cercles.
+  afficher([haut, ...reglages(montrer)], { onglet: "#/moi", classe: "moi" });
 }
