@@ -1,11 +1,11 @@
 // Garde l'app dans l'iPhone pour qu'elle s'ouvre sans internet.
 // Changer VERSION à chaque mise à jour.
 const PREFIXE = "connaissance-";
-const VERSION = PREFIXE + "6";
+const VERSION = PREFIXE + "7";
 const FICHIERS = [
   "./", "style.css", "app.js", "commun.js", "couleurs.js", "sujets.js", "memoire.js", "son.js", "glisser.js",
-  "geographie.js", "reglages.js", "geo/pays.js", "manifest.webmanifest",
-  "lecons/index.js", "lecons/montreal.js", "lecons/montreal-dessins.js",
+  "geographie.js", "reglages.js", "progression.js", "geo/pays.js", "geo/reponses.js", "geo/silhouettes.js", "manifest.webmanifest",
+  "lecons/index.js", "lecons/montreal.js", "lecons/montreal-dessins.js", "lecons/vignettes.js",
 ];
 
 // Les fichiers lourds restent d'une mise à jour à l'autre : seuls les nouveaux sont téléchargés.

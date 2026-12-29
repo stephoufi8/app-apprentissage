@@ -63,8 +63,15 @@ export function boutonMuet() {
   return b;
 }
 
-export function croix() {
+const icone = (d) => () => {
   const s = el("span");
-  s.innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 8l14 14M22 8L8 22"/></svg>';
+  s.innerHTML = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="${d}"/></svg>`;
   return s;
-}
+};
+export const croix = icone("M8 8l14 14M22 8L8 22");
+export const chevron = icone("M18 6l-9 9l9 9");
+export const loupe = icone("M13 5a8 8 0 1 0 0 16a8 8 0 0 0 0 -16M19 19l6 6");
+
+// Sans accents, majuscules ni ponctuation, pour comparer des mots.
+export const simplifier = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+  .replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/[^a-z0-9]+/g, " ").trim();

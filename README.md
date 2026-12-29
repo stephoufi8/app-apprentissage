@@ -15,10 +15,11 @@ Une app web en français pour iPhone : des leçons illustrées de 5 minutes, à 
 
 - `index.html`, `style.css`, `app.js` : la page, son apparence et ce qui s'y passe
 - `couleurs.js` : les catégories et leurs couleurs
-- `sujets.js` : les sujets proposés
+- `sujets.js` : les leçons à venir et les idées
 - `glisser.js` : passer d'un écran à l'autre avec le doigt
 - `geographie.js` et `geo/` : le jeu, les drapeaux, les cartes et les capitales
-- `reglages.js` : la progression et les réglages
+- `progression.js` : les points, l'objectif du jour et l'onglet Progression
+- `reglages.js` : les réglages
 - `commun.js` : les outils partagés
 - `memoire.js` : ce que l'iPhone retient
 - `son.js` : les petits sons du quiz

@@ -89,7 +89,7 @@ export function glisser(piste, etapes, arrivee) {
   }, { passive: false });
   // Au bord gauche, l'iPhone reviendrait à la page d'avant au lieu de glisser.
   piste.addEventListener("touchstart", (e) => {
-    if (e.touches[0].clientX < 24 && !e.target.closest("a, button")) e.preventDefault();
+    if (e.touches[0].clientX < 24 && !e.target.closest("a, button, input")) e.preventDefault();
   }, { passive: false });
 
   montrer();

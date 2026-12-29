@@ -1,32 +1,8 @@
-// L'onglet Progression et l'écran des réglages.
+// L'écran des réglages.
 import { CATEGORIES, PALETTES, appliquerCouleurs } from "./couleurs.js";
-import { CHOISIS } from "./sujets.js";
-import { LECONS } from "./lecons/index.js";
 import { memoire, garder, restaurer } from "./memoire.js";
-import { MODES, bilan, jauge } from "./geographie.js";
-import { afficher, couleurs, el, lien } from "./commun.js";
-
-/* ---------- Progression ---------- */
-
-export function progression() {
-  const groupes = CATEGORIES.map((c) => {
-    const lecons = LECONS.filter((l) => l.categorie === c.id);
-    const faites = lecons.filter((l) => memoire.terminees.includes(l.id)).length;
-    const venir = CHOISIS[c.id]?.length ?? 0;
-    const points = [...lecons.map((_, i) => (i < faites ? "plein" : "")), ...Array(venir).fill("venir")];
-    return el("li", { class: "rang", style: couleurs(c) }, el("a", { href: `#/c/${c.id}` },
-      el("span", {}, c.nom),
-      points.length ? el("span", { class: "points", role: "img", "aria-label": `${faites} terminée sur ${lecons.length}, ${venir} à venir` }, ...points.map((p) => el("i", { class: p }))) : null),
-      c.id !== "geographie" ? null : el("div", { class: "geo" }, ...MODES.map((m) => {
-        const b = bilan(m.id);
-        return el("div", {}, el("span", {}, m.nom), el("small", {}, `${b.sus} sur ${b.total}`), jauge(b.sus, b.total));
-      })));
-  });
-  afficher([el("h1", {}, "Ta progression"),
-    el("p", { class: "legende-points" }, el("i", { class: "plein" }), "terminée", el("i"), "à lire", el("i", { class: "venir" }), "à venir"),
-    el("ul", { class: "rangs" }, ...groupes),
-    el("a", { class: "bouton second", href: "#/reglages" }, "Couleurs et réglages")], { onglet: "#/progression" });
-}
+import { rattraper } from "./progression.js";
+import { afficher, el, lien } from "./commun.js";
 
 /* ---------- Réglages ---------- */
 
@@ -76,6 +52,7 @@ export function reglages() {
   fichier.addEventListener("change", async () => {
     try {
       restaurer(await fichier.files[0].text());
+      rattraper();
       rafraichir();
       avis.textContent = "Ta progression est revenue.";
     } catch { avis.textContent = "Ce fichier ne vient pas de l’app."; }
