@@ -1,13 +1,14 @@
-// Chaque catégorie a deux couleurs : le fond de sa carte et son dessin.
+// Une seule couleur par catégorie. Elles se suivent comme un dégradé :
+// les verts, puis les couleurs chaudes, les violets, les bleus et le gris.
 export const CATEGORIES = [
-  { nom: "Histoire",     fond: "#414C33", dessin: "#C6ADF6" },
-  { nom: "Art",          fond: "#ECA3A3", dessin: "#045EF2" },
-  { nom: "Cinéma",       fond: "#E2582E", dessin: "#ECA3A3" },
-  { nom: "Littérature",  fond: "#C6ADF6", dessin: "#E2582E" },
-  { nom: "Architecture", fond: "#045EF2", dessin: "#C6ADF6" },
-  { nom: "Politique",    fond: "#D4FB74", dessin: "#414C33" },
-  { nom: "Culture",      fond: "#8D8E8D", dessin: "#D4FB74" },
-  { nom: "Général",      fond: "#ECA3A3", dessin: "#414C33" },
+  { id: "histoire",     nom: "Histoire",     fond: "#414C33" },
+  { id: "art",          nom: "Art",          fond: "#D4FB74" },
+  { id: "cinema",       nom: "Cinéma",       fond: "#E2582E" },
+  { id: "litterature",  nom: "Littérature",  fond: "#ECA3A3" },
+  { id: "architecture", nom: "Architecture", fond: "#C6ADF6" },
+  { id: "politique",    nom: "Politique",    fond: "#8EA0F5" },
+  { id: "culture",      nom: "Culture",      fond: "#045EF2" },
+  { id: "general",      nom: "Général",      fond: "#A3A4A3" },
 ];
 
 function luminance(hex) {
@@ -23,8 +24,6 @@ export function contraste(a, b) {
   return (clair + 0.05) / (sombre + 0.05);
 }
 
-// Garde la couleur voulue si elle se lit bien, sinon passe au noir ou au blanc.
-export function texteLisible(fond, voulue) {
-  if (contraste(fond, voulue) >= 4.5) return voulue;
-  return contraste(fond, "#161616") >= contraste(fond, "#FFFFFF") ? "#161616" : "#FFFFFF";
-}
+// Noir ou blanc, selon ce qui se lit le mieux sur le fond.
+export const texteLisible = (fond) =>
+  contraste(fond, "#161616") >= contraste(fond, "#FFFFFF") ? "#161616" : "#FFFFFF";

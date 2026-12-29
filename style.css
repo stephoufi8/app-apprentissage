@@ -5,36 +5,106 @@
   color-scheme: light dark;
   --papier: #F5F5F2;
   --encre: #1A1A1A;
-  --titres: "Hanken Grotesk", system-ui, sans-serif;
-  --lecture: "Newsreader", Georgia, serif;
+  --discret: #62625D;
+  --trait: #D5D4CE;
+  --bouton: #1A1A1A;
+  --sur-bouton: #FFFFFF;
+  --bon: #D4FB74;
+  --rate: #ECA3A3;
+  --haut: env(safe-area-inset-top);
+  --bas: env(safe-area-inset-bottom);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --papier: #171716; --encre: #F2F1EC; }
+  :root { --papier: #171716; --encre: #F2F1EC; --discret: #A9A8A1; --trait: #44443F; --bouton: #F2F1EC; --sur-bouton: #171716; }
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--papier); -webkit-text-size-adjust: 100%; }
-body { font-family: var(--titres); color: var(--encre); min-height: 100dvh; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { font-family: "Hanken Grotesk", system-ui, sans-serif; background: var(--papier); color: var(--encre); min-height: 100dvh; }
+body.colore { background: var(--fond); color: var(--texte); --encre: var(--texte); --discret: var(--texte); --trait: color-mix(in srgb, var(--texte) 30%, transparent); --bouton: var(--texte); --sur-bouton: var(--fond); }
+[hidden] { display: none !important; }
+ul { list-style: none; padding: 0; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
 
-main {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 28px) 12px calc(env(safe-area-inset-bottom) + 28px);
-}
-h1 { font-size: 2.4rem; font-weight: 500; line-height: 1.05; letter-spacing: -.025em; max-width: 9em; padding: 0 12px 28px; }
+#page { max-width: 480px; margin: 0 auto; padding: calc(var(--haut) + 26px) 22px calc(var(--bas) + 110px); }
+#page.plein { min-height: 100dvh; display: flex; flex-direction: column; padding: calc(var(--haut) + 14px) 22px calc(var(--bas) + 20px); }
+h1 { font-size: 2.4rem; font-weight: 500; line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; margin-bottom: 26px; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+.note { font-size: 1.1rem; line-height: 1.4; }
+
+#onglets { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 44px; padding: 14px 22px calc(var(--bas) + 14px); background: var(--papier); }
+#onglets a { padding: 10px 2px 6px; font-size: 1.08rem; text-decoration: none; color: var(--discret); border-bottom: 3px solid transparent; }
+#onglets a[aria-current] { color: var(--encre); font-weight: 650; border-color: currentColor; }
 
 /* Les cartes se chevauchent : chaque carte recouvre le bas de la précédente. */
-#categories { list-style: none; padding: 0; }
-.carte {
-  display: flex;
-  min-height: 104px;
-  border-radius: 30px 30px 0 0;
-  overflow: hidden;
-  background: var(--dessin);
+.cartes { margin: 0 -10px; }
+.carte { display: flex; justify-content: space-between; align-items: flex-start; min-height: 104px; padding: 20px 22px; border-radius: 30px 30px 0 0; background: var(--fond); color: var(--texte); text-decoration: none; }
+.carte span { font-size: 1.5rem; font-weight: 550; letter-spacing: -.01em; }
+.carte small { font-size: 1.05rem; font-weight: 500; padding-top: 6px; }
+.cartes li + li { margin-top: -34px; position: relative; }
+.cartes li:last-child .carte { min-height: 72px; border-radius: 30px; }
+
+.retour { display: inline-block; padding: 8px 12px 8px 0; margin-bottom: 14px; font-size: 1.1rem; font-weight: 600; text-decoration: none; }
+.liste { margin-bottom: 30px; }
+.liste li { border-top: 1.5px solid var(--trait); }
+.liste a, .liste li > button, .liste li > div { width: 100%; min-height: 60px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; text-align: left; text-decoration: none; font-size: 1.15rem; font-weight: 550; line-height: 1.2; }
+.liste small { font-size: 1rem; white-space: nowrap; }
+.liste + h2, .note + h2 { margin: 30px 0 14px; }
+.coche { flex: none; width: 28px; height: 28px; border: 2px solid currentColor; border-radius: 50%; display: grid; place-items: center; }
+[aria-pressed="true"] .coche { background: currentColor; }
+[aria-pressed="true"] .coche::after { content: ""; width: 7px; height: 12px; margin-top: -3px; border: solid var(--fond); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+
+.bouton { flex: 1; width: 100%; min-height: 56px; display: grid; place-items: center; padding: 8px 24px; border-radius: 28px; background: var(--bouton); color: var(--sur-bouton); font-size: 1.15rem; font-weight: 600; text-decoration: none; transition: transform .12s; }
+.bouton:active { transform: scale(.98); }
+.bouton:disabled { background: var(--trait); color: var(--discret); }
+.second { min-height: 56px; border: 2px solid var(--encre); border-radius: 28px; font-size: 1.15rem; font-weight: 600; }
+
+.ajout label { display: block; font-size: 1.15rem; font-weight: 600; margin-bottom: 10px; }
+.ajout > div { display: flex; gap: 8px; margin-bottom: 14px; }
+.ajout input { flex: 1; min-width: 0; min-height: 52px; padding: 0 18px; font-size: 1.05rem; border: 2px solid var(--encre); border-radius: 26px; background: transparent; }
+.ajout input::placeholder { color: var(--discret); opacity: 1; }
+.ajouter { min-height: 52px; padding: 0 20px; border-radius: 26px; background: var(--bouton); color: var(--sur-bouton); font-weight: 600; }
+.retirer { padding: 10px 0 10px 10px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.intertitre { margin: 26px 0 14px; }
+.groupe { background: var(--fond); color: var(--texte); --trait: color-mix(in srgb, var(--texte) 30%, transparent); --encre: var(--texte); border-radius: 28px; padding: 20px 20px 6px; margin: 0 -10px 10px; }
+.groupe h2 { margin-bottom: 12px; font-size: 1.4rem; font-weight: 550; }
+.groupe .liste { margin: 0; }
+.pied { position: sticky; bottom: calc(var(--bas) + 66px); margin: 0 -22px; padding: 12px 22px; background: var(--papier); }
+.avis { min-height: 1.5em; margin-bottom: 8px; font-weight: 600; text-align: center; }
+.pied .avis:empty { min-height: 0; margin: 0; }
+
+.barres { display: flex; gap: 4px; margin-bottom: 8px; }
+.barres i { flex: 1; height: 5px; border-radius: 3px; background: var(--trait); }
+.barres .fait { background: var(--encre); }
+.outils { display: flex; justify-content: space-between; margin: 0 -8px 10px; }
+.icone { width: 46px; height: 46px; display: grid; place-items: center; padding: 0; }
+.icone svg { width: 30px; height: 30px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lecture { font-family: "Newsreader", Georgia, serif; font-size: 1.5rem; line-height: 1.3; margin-bottom: 22px; }
+.dessin { border-radius: 22px; overflow: hidden; margin-bottom: 22px; }
+.dessin svg { display: block; width: 100%; max-height: 46dvh; background: #C6ADF6; font-family: "Hanken Grotesk", system-ui, sans-serif; }
+.colore .dessin { margin: 10px 0 24px; }
+.titre { font-size: 2.1rem; margin-top: 6px; }
+.bas { display: flex; gap: 10px; margin-top: auto; padding-top: 12px; }
+.precedent { flex: none; width: 56px; height: 56px; border: 2px solid var(--encre); border-radius: 50%; font-size: 1.7rem; line-height: 1; padding: 0 3px 5px 0; }
+
+.reponses { display: grid; gap: 12px; margin-bottom: 20px; }
+.choix { min-height: 60px; padding: 12px 22px; border: 2px solid var(--trait); border-radius: 30px; text-align: left; font-size: 1.12rem; font-weight: 550; }
+.choix:disabled { color: inherit; }
+.bonne { background: var(--bon); border-color: var(--bon); color: #161616 !important; }
+.ratee { background: var(--rate); border-color: var(--rate); color: #161616 !important; }
+.bonne::after { content: " ✓"; }
+.suite { font-size: 1.12rem; line-height: 1.4; min-height: 5em; }
+.bulle { background: var(--fond); color: var(--texte); border-radius: 26px; padding: 18px 20px 20px; margin-bottom: 10px; }
+.bulle h2 { font-size: 1.05rem; margin-bottom: 6px; }
+.bulle p { font-family: "Newsreader", Georgia, serif; font-size: 1.3rem; line-height: 1.3; }
+.second { margin: 10px 0; }
+.sources { margin-bottom: 24px; font-size: 1.05rem; line-height: 1.35; }
+.sources a { display: block; padding: 9px 0; text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace { stroke-dasharray: 1; animation: tracer .9s .25s ease-out backwards; }
+  @keyframes tracer { from { stroke-dashoffset: 1; marker-end: none; } }
 }
-.carte + .carte { margin-top: -34px; }
-.carte:last-child { border-radius: 30px; min-height: 84px; }
-.carte span { padding: 20px 22px; }
-.carte .etat { padding: 25px 8px; }
-.nom { flex: 2; background: var(--fond); color: var(--texte-fond); font-size: 1.5rem; font-weight: 550; letter-spacing: -.01em; }
-.etat { flex: 1; color: var(--texte-dessin); font-size: 1.05rem; font-weight: 500; text-align: center; }

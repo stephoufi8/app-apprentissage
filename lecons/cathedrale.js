@@ -1,0 +1,47 @@
+import * as d from "./cathedrale-dessins.js";
+
+export default {
+  id: "cathedrale",
+  categorie: "architecture",
+  titre: "Pourquoi les cathédrales gothiques montent si haut",
+  minutes: 4,
+  couverture: d.rosace,
+  ecrans: [
+    { dessin: d.hauteur, texte: "En 1284, une partie des voûtes de la cathédrale de Beauvais s’effondre. Elles culminaient à 48 mètres, la hauteur d’un immeuble de 16 étages. Comment avait-on osé bâtir si haut, en pierre, au Moyen Âge ?" },
+    { dessin: d.poussee, texte: "Le problème, c’est la voûte. Ce plafond de pierre pèse très lourd. Il appuie vers le bas, mais il pousse aussi les murs vers l’extérieur. Sans soutien, les murs finissent par s’écarter." },
+    { dessin: d.roman, texte: "Avant le gothique, les églises romanes répondent par la force : des murs très épais, percés de petites fenêtres. C’est solide, mais l’intérieur reste sombre." },
+    { dessin: d.arcs, texte: "Première idée des bâtisseurs gothiques : l’arc brisé. Avec sa pointe, il envoie le poids davantage vers le bas. Il pousse donc moins sur les côtés qu’un arc rond." },
+    { dessin: d.ogives, texte: "Deuxième idée : la croisée d’ogives. Deux arcs de pierre se croisent sous la voûte. Ils aident à diriger le poids vers quatre piliers, plutôt que vers toute la longueur des murs." },
+    { dessin: d.arcBoutant, texte: "Troisième idée, la plus spectaculaire : l’arc-boutant. Placé à l’extérieur, il attrape la poussée de la voûte et la conduit jusqu’au sol, loin des murs." },
+    { dessin: d.pinacle, texte: "Regarde la petite pointe posée sur le pilier extérieur. Elle s’appelle un pinacle. Ce n’est pas qu’une décoration : son poids aide la poussée à descendre vers le sol." },
+    { dessin: d.vitraux, texte: "Le mur n’a presque plus rien à porter. On peut donc l’ouvrir, et remplir le vide de vitraux. La pierre laisse la place à la lumière colorée." },
+    { dessin: d.rosace, texte: "Cette lumière a un sens. Vers 1140, l’abbé Suger fait reconstruire l’église de Saint-Denis, près de Paris. Pour lui, la lumière vient de Dieu. Son église est souvent vue comme le point de départ du gothique." },
+    { dessin: d.course, texte: "Avec ces trois idées, les cathédrales montent de plus en plus haut. À Amiens, la voûte atteint 42 mètres. Beauvais va jusqu’à 48. C’est encore aujourd’hui la plus haute voûte gothique jamais construite." },
+    { dessin: d.beauvais, texte: "Et Beauvais ? On ne sait toujours pas exactement ce qui a cédé. Des piliers trop minces, le vent, des défauts de construction : les spécialistes en débattent encore. Le chœur a été réparé, et il est toujours debout." },
+    { dessin: d.fleche, texte: "La ville n’a pourtant pas renoncé. Au seizième siècle, elle ajoute une tour de 153 mètres. Elle s’écroule en 1573, quatre ans après sa construction. Beauvais n’a jamais été terminée : elle n’a toujours pas de nef." },
+  ],
+  quiz: [
+    { question: "Où l’arc-boutant envoie-t-il la poussée de la voûte ?",
+      choix: ["Vers le toit", "Vers le sol, à l’extérieur", "Vers les vitraux"], bonne: 1,
+      explication: "Il relie le haut du mur à un gros pilier extérieur, qui mène la poussée au sol." },
+    { question: "Quel est l’avantage de l’arc brisé sur l’arc rond ?",
+      choix: ["Il pousse moins sur les côtés", "Il coûte moins cher", "Il protège de la pluie"], bonne: 0,
+      explication: "Sa pointe dirige le poids davantage vers le bas, donc les murs s’écartent moins." },
+    { question: "Pourquoi les voûtes de Beauvais sont-elles tombées en 1284 ?",
+      choix: ["À cause d’un incendie", "À cause d’une guerre", "On n’en est pas certain"], bonne: 2,
+      explication: "Une étude de 2025 compte une dizaine d’hypothèses, sans consensus." },
+  ],
+  discussion: {
+    raconter: "« Gothique » a d’abord été une insulte. À la Renaissance, Vasari compare ce style aux Goths, qu’il voit comme des barbares.",
+    demander: "Quel bâtiment t’a déjà coupé le souffle, et pourquoi ?",
+    debattre: "Quand un monument brûle, faut-il le refaire à l’identique ou oser du neuf ?",
+    approfondir: "Je viens de lire une leçon sur les cathédrales gothiques (arc brisé, croisée d’ogives, arc-boutant, Beauvais). Explique-moi le débat entre spécialistes sur le vrai rôle des ogives : portent-elles la voûte ou sont-elles surtout décoratives ? Réponds simplement, avec tes sources.",
+  },
+  sources: [
+    ["Gothique, encyclopédie Larousse", "https://www.larousse.fr/encyclopedie/divers/gothique/55987"],
+    ["L’effondrement de Beauvais, revue Heritage, 2025 (en anglais)", "https://mdpi.com/2571-9408/8/6/203"],
+    ["Les cathédrales gothiques, World History Encyclopedia", "https://www.worldhistory.org/trans/fr/2-1649/les-cathedrales-gothiques--architecture-et-lumiere/"],
+    ["Cathédrale de Beauvais, Wikipédia", "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Saint-Pierre_de_Beauvais"],
+    ["Arc-boutant, Wikipédia", "https://fr.wikipedia.org/wiki/Arc-boutant"],
+  ],
+};
