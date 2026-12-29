@@ -54,16 +54,6 @@ function anneau(lignes, epaisseur) {
   return e;
 }
 
-// Pour l'accueil : la part d'une catégorie dans les points du mois.
-export function partDuMois(c) {
-  const mois = jourDe(new Date()).slice(0, 7);
-  const lignes = memoire.journal.filter((e) => e.d.startsWith(mois));
-  const part = somme(lignes.filter((e) => e.c === c.id)) / (somme(lignes) || 1);
-  const e = el("span", { class: "part", role: "img", "aria-label": `${Math.round(100 * part)} % de tes points du mois` });
-  e.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/>${part ? `<circle class="plein" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${100 * part} 100"/>` : ""}</svg>`;
-  return e;
-}
-
 const nomMois = (m, format) => new Date(`${m}-15T12:00`).toLocaleDateString("fr-CA", format);
 
 function chiffres() {

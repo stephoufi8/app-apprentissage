@@ -2,7 +2,7 @@
 // Pour ne jamais perdre la progression d'une mise à jour à l'autre : ne pas renommer CLE,
 // ni l'id d'une leçon, d'une catégorie ou d'un pays. Les nouveautés s'ajoutent à côté.
 const CLE = "connaissance";
-const VIDE = { terminees: [], choix: [], demandes: [], sansSon: false,
+const VIDE = { terminees: [], choix: [], demandes: [], sansSon: false, sonJuste: "clochette", sonFaux: "grave", vert: "fonce",
   palette: "un", couleurs: {}, mode: "auto", geo: {}, niveau: "facile", journal: [] };
 
 function lire() {

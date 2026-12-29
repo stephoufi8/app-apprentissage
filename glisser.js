@@ -1,5 +1,7 @@
 // Passe d'un écran à l'autre en glissant le doigt, comme une story.
 // Chaque écran est construit une seule fois, donc les réponses du quiz restent.
+import { sortirOnglets } from "./commun.js";
+
 export function glisser(piste, etapes, arrivee) {
   const ecrans = [];
   let n = 0;
@@ -17,6 +19,7 @@ export function glisser(piste, etapes, arrivee) {
     piste.replaceChildren(construire(n));
     placer(ecrans[n], 0);
     arrivee(n);
+    sortirOnglets(false);
     // Prépare le suivant pour que ses images soient déjà là.
     if (etapes[n + 1]) setTimeout(() => construire(n + 1), 200);
   }
@@ -91,6 +94,19 @@ export function glisser(piste, etapes, arrivee) {
   piste.addEventListener("touchstart", (e) => {
     if (e.touches[0].clientX < 24 && !e.target.closest("a, button, input")) e.preventDefault();
   }, { passive: false });
+
+  // Vers le haut, une fois au bas de l'écran : montre les onglets. Vers le bas : les range.
+  let depart = null;
+  piste.addEventListener("touchstart", (e) => {
+    const s = ecrans[n], t = e.touches[0];
+    depart = { x: t.clientX, y: t.clientY, enBas: s.scrollTop + s.clientHeight >= s.scrollHeight - 4 };
+  }, { passive: true });
+  piste.addEventListener("touchend", (e) => {
+    const t = e.changedTouches[0], dx = t.clientX - depart.x, dy = t.clientY - depart.y;
+    if (Math.abs(dy) < 45 || Math.abs(dy) < 1.5 * Math.abs(dx)) return;
+    if (dy > 0) sortirOnglets(false);
+    else if (depart.enBas) sortirOnglets(true);
+  });
 
   montrer();
   return aller;

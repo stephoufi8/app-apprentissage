@@ -37,11 +37,7 @@ function bilan(mode, r) {
 
 const jauge = (sus, total) => el("i", { class: "jauge", "aria-hidden": "true" }, el("i", { style: { width: `${(100 * sus) / total}%` } }));
 
-export function etatRegion(r) {
-  const b = TOUS.map((m) => bilan(m.id, r));
-  const pct = Math.floor((100 * b.reduce((s, x) => s + x.sus, 0)) / b.reduce((s, x) => s + x.total, 0));
-  return pct ? `${pct} % acquis` : `${r.pays.length} pays`;
-}
+export const etatRegion = (r) => `${r.pays.length} pays`;
 
 export function vignetteRegion(r) {
   const s = svg("svg", { viewBox: "0 0 200 226", "aria-hidden": "true" });
@@ -88,7 +84,7 @@ export async function region(id) {
   const jeux = el("ul", { class: "liste modes" });
   function rafraichir() {
     const niveau = NIVEAUX.find((n) => n.id === memoire.niveau) ?? NIVEAUX[0];
-    aide.textContent = niveau.aide;
+    aide.textContent = `${niveau.aide} Chaque série pose ${SERIE} questions, et les pays jamais vus passent en premier.`;
     niveaux.replaceChildren(...NIVEAUX.map((n) =>
       el("button", { type: "button", "aria-pressed": String(n === niveau), clic: () => { garder({ niveau: n.id }); rafraichir(); } }, n.nom)));
     jeux.replaceChildren(...niveau.modes.map((m) => {
@@ -99,7 +95,7 @@ export async function region(id) {
     }));
   }
   rafraichir();
-  afficher([lien("‹ Géographie", "#/c/geographie"), el("h1", {}, r.nom), carte(k), niveaux, aide, jeux], { style: couleurs(teinte()) });
+  afficher([lien("‹ Géographie", "#/c/geographie"), el("h1", {}, r.nom), carte(k), niveaux, aide, jeux], { style: couleurs(teinte()), onglet: "#/" });
 }
 
 /* ---------- Le jeu ---------- */

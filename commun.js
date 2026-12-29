@@ -37,11 +37,18 @@ export function afficher(contenu, { style = {}, tons = {}, classe = "", onglet =
   for (const [k, v] of Object.entries(tons)) page.style.setProperty(k, v);
   document.body.classList.toggle("colore", Boolean(style["--fond"]));
   onglets.hidden = !onglet;
+  onglets.classList.remove("sortis");
   for (const a of onglets.children) {
     if (a.getAttribute("href") === onglet) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
   scrollTo(0, 0);
+}
+
+// Dans une leçon ou un jeu, les onglets sortent du bas quand on glisse vers le haut.
+export function sortirOnglets(oui) {
+  onglets.classList.toggle("sortis", oui);
+  onglets.hidden = !oui;
 }
 
 const icone = (d) => () => {

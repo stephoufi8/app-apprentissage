@@ -8,18 +8,18 @@ import { VIGNETTES } from "./lecons/vignettes.js";
 import { afficher, chevron, couleurs, croix, dessin, el, externe, loupe, mention, simplifier } from "./commun.js";
 import { REGIONS } from "./geo/pays.js";
 import { etatRegion, jeu, region, vignetteRegion } from "./geographie.js";
-import { appliquerMode } from "./reglages.js";
-import { gagnerLecon, moi, partDuMois, rattraper } from "./progression.js";
+import { appliquerReglages } from "./reglages.js";
+import { gagnerLecon, moi, rattraper } from "./progression.js";
 
 /* ---------- Accueil ---------- */
 
 function accueil() {
   const cartes = CATEGORIES.map((c) => {
     return el("li", {}, el("a", { class: "carte", href: `#/c/${c.id}`, style: couleurs(c) },
-      el("span", {}, c.nom), partDuMois(c)));
+      el("span", {}, c.nom)));
   });
   afficher([el("h1", {}, "Qu’est-ce qui te tente ?"),
-    el("ul", { class: "cartes" }, ...cartes), el("p", { class: "note sous-cartes" }, "Chaque cercle montre la part du sujet dans tes points du mois.")], { onglet: "#/" });
+    el("ul", { class: "cartes" }, ...cartes)], { onglet: "#/" });
 }
 
 // Un carré illustré, avec le titre et une ligne dessous. Sans lien, la leçon est à venir.
@@ -53,7 +53,7 @@ function categorie(id) {
   const c = CATEGORIES.find((x) => x.id === id);
   if (!c) return accueil();
   const liste = catalogue().filter((x) => x.c === c);
-  afficher([el("header", { class: "tete" }, el("a", { class: "icone", href: "#/", "aria-label": "Retour" }, chevron()), el("h1", {}, c.nom)), tuiles(liste)], { style: couleurs(c) });
+  afficher([el("header", { class: "tete" }, el("a", { class: "icone", href: "#/", "aria-label": "Retour" }, chevron()), el("h1", {}, c.nom)), tuiles(liste)], { style: couleurs(c), onglet: "#/" });
 }
 
 /* ---------- Découvrir ---------- */
@@ -202,7 +202,7 @@ function route() {
 }
 rattraper();
 appliquerCouleurs();
-appliquerMode();
+appliquerReglages();
 addEventListener("hashchange", route);
 route();
 
