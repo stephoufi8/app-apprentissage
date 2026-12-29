@@ -29,11 +29,13 @@ const couleurs = (c) => ({ "--fond": c.fond, "--texte": texteLisible(c.fond) });
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 const lien = (texte, href) => el("a", { class: "retour", href }, texte);
 
-function afficher(contenu, { style = {}, plein = false, onglet = null } = {}) {
+function afficher(contenu, { style = {}, tons = {}, plein = false, onglet = null } = {}) {
   page.replaceChildren(...contenu);
   page.className = plein ? "plein" : "";
   document.body.removeAttribute("style");
   for (const [k, v] of Object.entries(style)) document.body.style.setProperty(k, v);
+  page.removeAttribute("style");
+  for (const [k, v] of Object.entries(tons)) page.style.setProperty(k, v);
   document.body.classList.toggle("colore", Boolean(style["--fond"]));
   onglets.hidden = !onglet;
   for (const a of onglets.children) {
@@ -186,7 +188,12 @@ function lecon(id) {
   }
 
   function ecran(e, i) {
-    afficher([haut(), el("p", { class: "lecture" }, e.texte), dessin(e.dessin), bas("Continuer", () => aller(n + 1))], { plein: true });
+    const batiments = l.ecrans.filter((x) => x.annee);
+    afficher([haut(),
+      e.nom ? el("div", { class: "fiche" }, el("h1", {}, e.nom), el("p", {}, `${e.annee}, ${e.architecte}`)) : null,
+      el("p", { class: "lecture" }, e.texte),
+      e.recap ? el("ol", { class: "recap" }, ...batiments.map((b) => el("li", {}, el("b", {}, b.annee), el("span", {}, b.court ?? b.nom, el("small", {}, b.architecte))))) : dessin(e.dessin),
+      bas("Continuer", () => aller(n + 1))].filter(Boolean), { plein: true, tons: couleurs(c) });
     direEcran(i);
   }
 

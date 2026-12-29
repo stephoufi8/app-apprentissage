@@ -1,3 +1,3 @@
-import cathedrale from "./cathedrale.js";
+import montreal from "./montreal.js";
 
-export const LECONS = [cathedrale];
+export const LECONS = [montreal];

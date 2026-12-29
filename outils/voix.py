@@ -12,7 +12,11 @@ racine = Path(__file__).resolve().parent.parent
 module = (racine / "lecons" / f"{lecon}.js").as_uri()
 textes = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", f"""
 const {{ default: l }} = await import({json.dumps(module)});
-console.log(JSON.stringify(l.ecrans.map((e) => e.dit ?? e.texte)))"""]))
+console.log(JSON.stringify(l.ecrans.map((e) => {{
+  let t = e.dit ?? (e.nom ? `${{e.nom}}. ${{e.annee}}, ${{e.architecte}}. ${{e.texte}}` : e.texte);
+  for (const [nom, son] of Object.entries(l.prononciation ?? {{}})) t = t.replaceAll(nom, son);
+  return t;
+}})))"""]))
 
 voix = PiperVoice.load(modele)
 sortie = racine / "audio" / lecon

@@ -30,7 +30,10 @@ button { border: 0; background: none; cursor: pointer; touch-action: manipulatio
 :focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
 
 #page { max-width: 480px; margin: 0 auto; padding: calc(var(--haut) + 26px) 22px calc(var(--bas) + 110px); }
-#page.plein { min-height: 100dvh; display: flex; flex-direction: column; padding: calc(var(--haut) + 14px) 22px calc(var(--bas) + 20px); }
+#page.plein { min-height: 100dvh; display: flex; flex-direction: column; padding: calc(var(--haut) + 14px) 22px 0; }
+
+/* Les tons d’une même couleur, pour les dessins. */
+.dessin { --clair: oklch(from var(--fond) .93 calc(c * .45) h); --moyen: oklch(from var(--fond) .58 calc(c * 1.7) h); --profond: oklch(from var(--fond) .3 calc(c * 1.1) h); }
 h1 { font-size: 2.4rem; font-weight: 500; line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; margin-bottom: 26px; }
 h2 { font-size: 1.25rem; font-weight: 600; }
 .note { font-size: 1.1rem; line-height: 1.4; }
@@ -84,10 +87,20 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .icone svg { width: 30px; height: 30px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .lecture { font-family: "Newsreader", Georgia, serif; font-size: 1.5rem; line-height: 1.3; margin-bottom: 22px; }
 .dessin { border-radius: 22px; overflow: hidden; margin-bottom: 22px; }
-.dessin svg { display: block; width: 100%; max-height: 46dvh; background: #C6ADF6; font-family: "Hanken Grotesk", system-ui, sans-serif; }
+.dessin svg { display: block; width: 100%; max-height: 46dvh; font-family: "Hanken Grotesk", system-ui, sans-serif; }
+.fiche { margin-bottom: 12px; }
+.fiche h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 4px; }
+.fiche p { font-size: 1.12rem; font-weight: 550; color: var(--discret); }
+.fiche + .lecture { font-size: 1.35rem; margin-bottom: 16px; }
+.recap { list-style: none; padding: 0; margin-bottom: 16px; }
+.recap li { display: flex; gap: 18px; padding: 9px 0; border-top: 1.5px solid var(--trait); }
+.recap b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.recap span { font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
+.recap small { display: block; font-size: 1rem; font-weight: 450; }
 .colore .dessin { margin: 10px 0 24px; }
 .titre { font-size: 2.1rem; margin-top: 6px; }
-.bas { display: flex; gap: 10px; margin-top: auto; padding-top: 12px; }
+.bas { display: flex; gap: 10px; margin-top: auto; padding: 12px 0 calc(var(--bas) + 20px); position: sticky; bottom: 0; background: var(--papier); }
+.colore .bas { background: var(--fond); }
 .precedent { flex: none; width: 56px; height: 56px; border: 2px solid var(--encre); border-radius: 50%; font-size: 1.7rem; line-height: 1; padding: 0 3px 5px 0; }
 
 .reponses { display: grid; gap: 12px; margin-bottom: 20px; }
@@ -103,8 +116,8 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .second { margin: 10px 0; }
 .sources { margin-bottom: 24px; font-size: 1.05rem; line-height: 1.35; }
 .sources a { display: block; padding: 9px 0; text-underline-offset: 3px; }
-
+ 
 @media (prefers-reduced-motion: no-preference) {
-  .trace { stroke-dasharray: 1; animation: tracer .9s .25s ease-out backwards; }
-  @keyframes tracer { from { stroke-dashoffset: 1; marker-end: none; } }
+  .dessin svg > g { transform-box: view-box; animation: monter .55s cubic-bezier(.2, .8, .3, 1) backwards; }
+  @keyframes monter { from { translate: 0 60px; opacity: 0; } }
 }
