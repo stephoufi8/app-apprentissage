@@ -15,7 +15,6 @@ export const CHOISIS = {
   ],
   architecture: [
     a("Le brutalisme", "Du béton détesté au béton adoré", "brutalisme"),
-    a("L’Expo 67 et Habitat 67", "Montréal, la suite", "expo"),
     a("Les gratte-ciel du centre-ville", "Montréal, la suite", "gratteciel"),
     a("Les stations de métro", "Montréal, la suite", "metro"),
     a("Les bâtiments disparus", "Montréal, la suite", "disparus"),

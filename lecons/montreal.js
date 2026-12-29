@@ -1,15 +1,7 @@
+import { photoDe } from "./photo.js";
 import * as d from "./montreal-dessins.js";
 
-const LICENCES = {
-  "CC0": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
-  "BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/deed.fr",
-  "BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
-  "BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
-};
-const photo = (fichier, auteur, licence, page) => ({
-  src: `photos/montreal/${fichier}.jpg`, auteur, licence,
-  page: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(page)}`, lienLicence: LICENCES[licence],
-});
+const photo = photoDe("montreal");
 
 export default {
   id: "montreal",

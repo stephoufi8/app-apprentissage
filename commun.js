@@ -25,7 +25,7 @@ export function dessin(svg) {
 export const couleurs = (c) => ({ "--fond": c.fond, "--texte": texteLisible(c.fond) });
 export const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 export const externe = (texte, href) => el("a", { href, target: "_blank", rel: "noopener" }, texte);
-export const mention = (p) => ["Photo : ", externe(p.auteur, p.page), ", ", externe(p.licence === "CC0" ? "CC0" : `CC ${p.licence}`, p.lienLicence)];
+export const mention = (p) => ["Photo : ", externe(p.auteur, p.page), ", ", externe(p.licence.startsWith("BY") ? `CC ${p.licence}` : p.licence, p.lienLicence)];
 export const lien = (texte, href) => el("a", { class: "retour", href }, texte);
 
 export function afficher(contenu, { style = {}, tons = {}, classe = "", onglet = null } = {}) {

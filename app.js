@@ -36,8 +36,8 @@ function catalogue() {
   return CATEGORIES.flatMap((c) => {
     const style = couleurs(c);
     const pretes = LECONS.filter((l) => l.categorie === c.id).map((l) => ({
-      c, style, pret: true, image: dessin(l.couverture.replace("var(--fond)", "var(--clair)")), titre: l.titre, sous: `${l.minutes} min`, href: `#/l/${l.id}`, vue: memoire.terminees.includes(l.id),
-      mots: [c.nom, l.titre, ...l.ecrans.flatMap((e) => [e.nom, e.architecte, e.annee, e.texte])],
+      c, style, pret: true, image: dessin(l.vignette ?? l.couverture.replace("var(--fond)", "var(--clair)")), titre: l.titre, sous: `${l.minutes} min`, href: `#/l/${l.id}`, vue: memoire.terminees.includes(l.id),
+      mots: [c.nom, l.titre, ...l.ecrans.flatMap((e) => [e.nom, e.architecte, e.sous, e.annee, e.texte])],
     }));
     const regions = c.id !== "geographie" ? [] : REGIONS.map((r) => ({
       c, style, pret: true, image: vignetteRegion(r), titre: r.nom, sous: etatRegion(r), href: `#/g/${r.id}`,
@@ -116,13 +116,13 @@ function lecon(id) {
   }
 
   function ecran(e) {
-    const batiments = l.ecrans.filter((x) => x.annee);
+    const reperes = l.ecrans.filter((x) => x.annee).sort((a, b) => a.annee - b.annee);
     return el("section", { class: "ecran" },
-      e.nom ? el("div", { class: "fiche" }, el("h1", {}, e.nom), el("p", {}, `${e.annee}, ${e.architecte}`)) : null,
+      e.nom ? el("div", { class: "fiche" }, el("h1", {}, e.nom), el("p", {}, e.sous ?? `${e.annee}, ${e.architecte}`)) : null,
       el("p", { class: "lecture" }, e.texte),
       ...(e.recap
-        ? [el("ol", { class: "recap" }, ...batiments.map((b) => el("li", {}, el("img", { src: b.photo.src, alt: "" }), el("b", {}, b.annee),
-          el("span", {}, b.court ?? b.nom, el("small", {}, b.architecte)))))]
+        ? [el("ol", { class: "recap" }, ...reperes.map((b) => el("li", {}, b.photo ? el("img", { src: b.photo.src, alt: "" }) : dessin(b.dessin), el("b", {}, b.annee),
+          el("span", {}, b.court ?? b.nom, el("small", {}, b.resume ?? b.architecte)))))]
         : e.photo ? images(e) : [dessin(e.dessin)]));
   }
 
@@ -159,7 +159,7 @@ function lecon(id) {
     } }, t));
     // Tant qu'il n'y a pas de réponse, on ne peut pas glisser plus loin.
     const section = el("section", { class: "ecran", "data-attend": "oui" }, el("p", { class: "lecture" }, q.question),
-      q.photo ? el("img", { class: "photo-quiz", src: q.photo.src, alt: "Photo du bâtiment à reconnaître", draggable: "false" }) : null,
+      q.photo ? el("img", { class: "photo-quiz", src: q.photo.src, alt: "Photo à reconnaître", draggable: "false" }) : null,
       el("div", { class: "reponses" }, ...choix), suite);
     return section;
   }

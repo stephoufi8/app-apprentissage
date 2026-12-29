@@ -79,7 +79,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .fiche p { font-size: 1.12rem; font-weight: 550; color: var(--discret); }
 .fiche + .lecture { font-size: 1.35rem; margin-bottom: 16px; }
 .recap { list-style: none; padding: 0; margin-bottom: 16px; }
-.recap img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+.recap img, .recap .dessin { flex: none; width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
 .recap li { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-top: 1.5px solid var(--trait); }
 .recap b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .recap span { font-size: 1.1rem; font-weight: 600; line-height: 1.25; }

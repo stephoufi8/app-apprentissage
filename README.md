@@ -4,7 +4,7 @@ Une app web en français pour iPhone : des leçons illustrées de 5 minutes, à 
 
 ## Où on en est
 
-Étape 3 sur 6 : une leçon complète, un jeu de géographie, la progression et le réglage des couleurs.
+Étape 4 sur 6 : deux leçons complètes, un jeu de géographie, la progression et le réglage des couleurs.
 
 ## L'installer sur un iPhone
 
