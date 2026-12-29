@@ -21,7 +21,7 @@
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { font-family: "Hanken Grotesk", system-ui, sans-serif; background: var(--papier); color: var(--encre); min-height: 100dvh; }
-body.colore { background: var(--fond); color: var(--texte); --encre: var(--texte); --discret: var(--texte); --trait: color-mix(in srgb, var(--texte) 30%, transparent); --bouton: var(--texte); --sur-bouton: var(--fond); }
+body.colore, .ecran.colore { background: var(--fond); color: var(--texte); --encre: var(--texte); --discret: var(--texte); --trait: color-mix(in srgb, var(--texte) 30%, transparent); --bouton: var(--texte); --sur-bouton: var(--fond); }
 [hidden] { display: none !important; }
 ul { list-style: none; padding: 0; }
 a { color: inherit; }
@@ -30,7 +30,6 @@ button { border: 0; background: none; cursor: pointer; touch-action: manipulatio
 :focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
 
 #page { max-width: 480px; margin: 0 auto; padding: calc(var(--haut) + 26px) 22px calc(var(--bas) + 110px); }
-#page.plein { min-height: 100dvh; display: flex; flex-direction: column; padding: calc(var(--haut) + 14px) 22px 0; }
 
 /* Les tons d’une même couleur, pour les dessins. */
 .dessin { --clair: oklch(from var(--fond) .93 calc(c * .45) h); --moyen: oklch(from var(--fond) .58 calc(c * 1.7) h); --profond: oklch(from var(--fond) .3 calc(c * 1.1) h); }
@@ -79,45 +78,29 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .avis { min-height: 1.5em; margin-bottom: 8px; font-weight: 600; text-align: center; }
 .pied .avis:empty { min-height: 0; margin: 0; }
 
-.barres { display: flex; gap: 4px; margin-bottom: 8px; }
+.barres { display: flex; gap: 4px; margin-bottom: 4px; }
 .barres i { flex: 1; height: 5px; border-radius: 3px; background: var(--trait); }
 .barres .fait { background: var(--encre); }
 .outils { display: flex; justify-content: space-between; margin: 0 -8px 10px; }
 .icone { width: 46px; height: 46px; display: grid; place-items: center; padding: 0; }
 .icone svg { width: 30px; height: 30px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .lecture { font-family: "Newsreader", Georgia, serif; font-size: 1.5rem; line-height: 1.3; margin-bottom: 22px; }
-.dessin { border-radius: 22px; overflow: hidden; margin-bottom: 22px; }
-.dessin svg { display: block; width: 100%; max-height: 46dvh; font-family: "Hanken Grotesk", system-ui, sans-serif; }
 .fiche { margin-bottom: 12px; }
 .fiche h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 4px; }
 .fiche p { font-size: 1.12rem; font-weight: 550; color: var(--discret); }
 .fiche + .lecture { font-size: 1.35rem; margin-bottom: 16px; }
-.images { margin-bottom: 16px; }
-.bande { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.bande::-webkit-scrollbar { display: none; }
-.bande > * { flex: 0 0 90%; scroll-snap-align: start; margin: 0; }
-.bande figure { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 346 / 320; max-height: 46dvh; }
-.bande img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.bande figcaption { position: absolute; inset: auto 0 0; padding: 8px 14px; font-size: .8rem; background: rgb(0 0 0 / .62); color: #FFF; }
-.choix-image { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
-.choix-image button { min-height: 44px; padding: 0 22px; border-radius: 22px; font-weight: 600; }
-.choix-image [aria-pressed="true"] { background: var(--fond); color: var(--texte); }
 .recap { list-style: none; padding: 0; margin-bottom: 16px; }
 .recap img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
-.photo-quiz { width: 100%; aspect-ratio: 4 / 3; max-height: 34dvh; object-fit: cover; border-radius: 22px; margin-bottom: 16px; }
 .recap li { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-top: 1.5px solid var(--trait); }
 .recap b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .recap span { font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
 .recap small { display: block; font-size: 1rem; font-weight: 450; }
-.colore .dessin { margin: 10px 0 24px; }
 .titre { font-size: 2.1rem; margin-top: 6px; }
-.bas { display: flex; gap: 10px; margin-top: auto; padding: 12px 0 calc(var(--bas) + 20px); position: sticky; bottom: 0; background: var(--papier); }
-.colore .bas { background: var(--fond); }
-.precedent { flex: none; width: 56px; height: 56px; border: 2px solid var(--encre); border-radius: 50%; font-size: 1.7rem; line-height: 1; padding: 0 3px 5px 0; }
 
 .reponses { display: grid; gap: 12px; margin-bottom: 20px; }
 .choix { min-height: 60px; padding: 12px 22px; border: 2px solid var(--trait); border-radius: 30px; text-align: left; font-size: 1.12rem; font-weight: 550; }
-.choix:disabled { color: inherit; }
+/* Un bouton désactivé bloquerait le glissement du doigt. */
+.choix:disabled { color: inherit; pointer-events: none; }
 .bonne { background: var(--bon); border-color: var(--bon); color: #161616 !important; }
 .ratee { background: var(--rate); border-color: var(--rate); color: #161616 !important; }
 .bonne::after { content: " ✓"; }
@@ -133,3 +116,31 @@ h2 { font-size: 1.25rem; font-weight: 600; }
   .dessin svg > g { transform-box: view-box; animation: monter .55s cubic-bezier(.2, .8, .3, 1) backwards; }
   @keyframes monter { from { translate: 0 60px; opacity: 0; } }
 }
+
+/* La leçon : des écrans qui se suivent, comme une story. */
+#page.lecon { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; padding: 0; overflow: hidden; background: var(--papier); }
+.lecon .haut { position: absolute; inset: 0 0 auto; z-index: 2; padding: calc(var(--haut) + 14px) 22px 0; }
+.lecon .haut .outils { margin-bottom: 0; }
+.haut.sur-couleur { --encre: var(--texte); --trait: color-mix(in srgb, var(--texte) 30%, transparent); color: var(--texte); }
+.piste { position: absolute; inset: 0; overflow: hidden; }
+.piste, .piste * { touch-action: pan-y; }
+.ecran { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--haut) + 78px) 22px calc(var(--bas) + 18px); background: var(--papier); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ecran > * { flex-shrink: 0; }
+.dessin { border-radius: 22px; overflow: hidden; background: var(--fond); }
+.dessin svg { display: block; width: 100%; height: 100%; font-family: "Hanken Grotesk", system-ui, sans-serif; }
+.ecran > .dessin, .image { flex: 1 0 250px; min-height: 0; }
+.ecran.colore > .dessin { flex: 0 0 auto; margin-bottom: 24px; }
+.geste { margin-top: auto; text-align: center; font-size: 1.15rem; font-weight: 600; }
+.image { position: relative; padding: 0; border-radius: 22px; overflow: hidden; background: var(--fond); }
+.image > * { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .25s; }
+.image img { object-fit: contain; opacity: 0; }
+.image[aria-pressed="true"] img { opacity: 1; }
+.image[aria-pressed="true"] .dessin { opacity: 0; }
+.legende { min-height: 1.4em; margin-top: 10px; text-align: center; font-size: .95rem; line-height: 1.4; color: var(--discret); }
+.credit { margin-top: 8px; font-size: .95rem; color: var(--discret); }
+.photo-quiz { width: 100%; height: 36dvh; object-fit: contain; border-radius: 22px; margin-bottom: 16px; background: var(--fond); }
+.ecran > .bouton { flex: 0 0 auto; margin-bottom: 16px; }
+.cachees button { position: absolute; bottom: 0; z-index: 3; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cachees button:focus-visible { width: auto; height: auto; padding: 14px; clip-path: none; background: var(--papier); }
+
+@media (prefers-reduced-motion: reduce) { .ecran, .image > * { transition: none !important; } }

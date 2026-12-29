@@ -11,7 +11,7 @@ const grille = (x, y, cols, rangs, l, h, ex, ey, c) => rangee(cols, (i) => range
 const ogive = (x, y, l, h, c) => p(`M${x} ${y}V${y - h + l * .8}Q${x} ${y - h + l * .2} ${x + l / 2} ${y - h}Q${x + l} ${y - h + l * .2} ${x + l} ${y - h + l * .8}V${y}z`, c);
 
 const cadre = (titre, contenu) => `
-<svg viewBox="0 0 346 320" role="img" aria-label="${titre}">
+<svg viewBox="0 0 346 320" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${titre}">
   ${r(0, 0, 346, 320, F)}${contenu}${r(0, 290, 346, 30, P)}
 </svg>`;
 // Chaque bâtiment est dessiné autour de x = 0, avec le sol à y = 0.

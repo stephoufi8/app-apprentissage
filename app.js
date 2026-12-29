@@ -2,6 +2,7 @@ import { CATEGORIES, texteLisible } from "./couleurs.js";
 import { SUJETS, CHOISIS } from "./sujets.js";
 import { LECONS } from "./lecons/index.js";
 import { memoire, garder } from "./memoire.js";
+import { glisser } from "./glisser.js";
 import { changerMuet, sonQuiz } from "./son.js";
 
 const page = document.querySelector("#page");
@@ -28,11 +29,12 @@ function dessin(svg) {
 const couleurs = (c) => ({ "--fond": c.fond, "--texte": texteLisible(c.fond) });
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 const externe = (texte, href) => el("a", { href, target: "_blank", rel: "noopener" }, texte);
+const mention = (p) => ["Photo : ", externe(p.auteur, p.page), ", ", externe(p.licence === "CC0" ? "CC0" : `CC ${p.licence}`, p.lienLicence)];
 const lien = (texte, href) => el("a", { class: "retour", href }, texte);
 
-function afficher(contenu, { style = {}, tons = {}, plein = false, onglet = null } = {}) {
+function afficher(contenu, { style = {}, tons = {}, classe = "", onglet = null } = {}) {
   page.replaceChildren(...contenu);
-  page.className = plein ? "plein" : "";
+  page.className = classe;
   document.body.removeAttribute("style");
   for (const [k, v] of Object.entries(style)) document.body.style.setProperty(k, v);
   page.removeAttribute("style");
@@ -165,52 +167,43 @@ function lecon(id) {
   const l = LECONS.find((x) => x.id === id);
   if (!l) return accueil();
   const c = CATEGORIES.find((x) => x.id === l.categorie);
-  const etapes = [...l.ecrans.map((e) => () => ecran(e)), ...l.quiz.map((q) => () => question(q)), () => discussion()];
-  let n = 0;
+  const etapes = [couverture, ...l.ecrans.map((e) => () => ecran(e)), ...l.quiz.map((q) => () => question(q)), discussion];
 
-  const haut = () => el("header", { class: "haut" },
-    el("div", { class: "barres", role: "img", "aria-label": `Étape ${n + 1} sur ${etapes.length}` },
-      ...etapes.map((_, i) => el("i", { class: i <= n ? "fait" : null }))),
-    el("div", { class: "outils" },
-      el("a", { class: "icone", href: `#/c/${c.id}`, "aria-label": "Fermer la leçon" }, croix()), boutonMuet()));
-
-  const bas = (texte, clic, precedent = n > 0) => el("div", { class: "bas" },
-    precedent ? el("button", { type: "button", class: "precedent", "aria-label": "Écran précédent", clic: () => aller(n - 1) }, "‹") : null,
-    el("button", { type: "button", class: "bouton", clic }, texte));
-
-  function aller(i) {
-    n = i;
-    etapes[n]();
-  }
+  const barres = el("div", { class: "barres", role: "img" }, ...etapes.slice(1).map(() => el("i")));
+  const haut = el("header", { class: "haut" }, barres, el("div", { class: "outils" },
+    el("a", { class: "icone", href: `#/c/${c.id}`, "aria-label": "Fermer la leçon" }, croix()), boutonMuet()));
+  const piste = el("div", { class: "piste" });
 
   function couverture() {
-    afficher([el("div", { class: "outils" }, el("a", { class: "icone", href: `#/c/${c.id}`, "aria-label": "Fermer la leçon" }, croix()), boutonMuet()),
-      dessin(l.couverture), el("p", { class: "note" }, `${c.nom}, ${l.minutes} minutes environ`), el("h1", { class: "titre" }, l.titre),
-      el("div", { class: "bas" }, el("button", { type: "button", class: "bouton", clic: () => aller(0) }, "Commencer"))],
-    { style: couleurs(c), plein: true });
+    return el("section", { class: "ecran colore" }, dessin(l.couverture),
+      el("p", { class: "note" }, `${c.nom}, ${l.minutes} minutes environ`), el("h1", { class: "titre" }, l.titre),
+      el("p", { class: "geste" }, "‹ Glisse pour commencer"));
   }
 
   function ecran(e) {
     const batiments = l.ecrans.filter((x) => x.annee);
-    afficher([haut(),
+    return el("section", { class: "ecran" },
       e.nom ? el("div", { class: "fiche" }, el("h1", {}, e.nom), el("p", {}, `${e.annee}, ${e.architecte}`)) : null,
       el("p", { class: "lecture" }, e.texte),
-      e.recap ? el("ol", { class: "recap" }, ...batiments.map((b) => el("li", {}, el("img", { src: b.photo.src, alt: "" }), el("b", {}, b.annee), el("span", {}, b.court ?? b.nom, el("small", {}, b.architecte))))) : e.photo ? images(e) : dessin(e.dessin),
-      bas("Continuer", () => aller(n + 1))].filter(Boolean), { plein: true, tons: couleurs(c) });
+      ...(e.recap
+        ? [el("ol", { class: "recap" }, ...batiments.map((b) => el("li", {}, el("img", { src: b.photo.src, alt: "" }), el("b", {}, b.annee),
+          el("span", {}, b.court ?? b.nom, el("small", {}, b.architecte)))))]
+        : e.photo ? images(e) : [dessin(e.dessin)]));
   }
 
-  // Le dessin et la photo côte à côte : on glisse, ou on touche un des deux boutons.
+  // Toucher l'image passe du dessin à la photo, et inversement.
   function images(e) {
-    const bande = el("div", { class: "bande" }, dessin(e.dessin),
-      el("figure", {}, el("img", { src: e.photo.src, alt: `Photo : ${e.nom}` }), el("figcaption", {},
-        externe(e.photo.auteur, e.photo.page), ", ", externe(e.photo.licence === "CC0" ? "CC0" : `CC ${e.photo.licence}`, e.photo.lienLicence), ", recadrée")));
-    const boutons = ["Dessin", "Photo"].map((t, i) => el("button", { type: "button", "aria-pressed": String(!i), clic: () =>
-      bande.scrollTo({ left: i * bande.scrollWidth, behavior: "smooth" }) }, t));
-    bande.addEventListener("scroll", () => {
-      const vu = Number(bande.scrollLeft > (bande.scrollWidth - bande.clientWidth) / 2);
-      boutons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === vu)));
-    }, { passive: true });
-    return el("div", { class: "images" }, bande, el("div", { class: "choix-image" }, ...boutons));
+    const image = el("button", { type: "button", class: "image", "aria-pressed": "false", "aria-label": `Voir la photo : ${e.nom}` },
+      dessin(e.dessin), el("img", { src: e.photo.src, alt: "", draggable: "false" }));
+    const invite = el("span", {}, "Touche l’image pour voir la photo");
+    const credit = el("span", { hidden: true }, ...mention(e.photo));
+    image.addEventListener("click", () => {
+      const photo = image.getAttribute("aria-pressed") !== "true";
+      image.setAttribute("aria-pressed", String(photo));
+      invite.hidden = photo;
+      credit.hidden = !photo;
+    });
+    return [image, el("p", { class: "legende" }, invite, credit)];
   }
 
   function question(q) {
@@ -223,33 +216,46 @@ function lecon(id) {
         if (j === q.bonne) b.classList.add("bonne");
         else if (j === i) b.classList.add("ratee");
       });
-      suite.replaceChildren(el("p", {}, el("strong", {}, juste ? "Oui. " : "Pas tout à fait. "), q.explication));
-      page.querySelector(".bas .bouton").disabled = false;
+      suite.replaceChildren(el("p", {}, el("strong", {}, juste ? "Oui. " : "Pas tout à fait. "), q.explication),
+        ...(q.photo ? [el("p", { class: "credit" }, ...mention(q.photo))] : []));
+      delete section.dataset.attend;
       suite.scrollIntoView({ block: "nearest", behavior: "smooth" });
     } }, t));
-    const pied = bas("Continuer", () => aller(n + 1));
-    pied.querySelector(".bouton").disabled = true;
-    afficher([haut(), el("p", { class: "lecture" }, q.question),
-      ...(q.photo ? [el("img", { class: "photo-quiz", src: q.photo, alt: "Photo du bâtiment à reconnaître" })] : []), el("div", { class: "reponses" }, ...choix), suite, pied], { plein: true });
+    // Tant qu'il n'y a pas de réponse, on ne peut pas glisser plus loin.
+    const section = el("section", { class: "ecran", "data-attend": "oui" }, el("p", { class: "lecture" }, q.question),
+      q.photo ? el("img", { class: "photo-quiz", src: q.photo.src, alt: "Photo du bâtiment à reconnaître", draggable: "false" }) : null,
+      el("div", { class: "reponses" }, ...choix), suite);
+    return section;
   }
 
   function discussion() {
-    if (!memoire.terminees.includes(l.id)) garder({ terminees: [...memoire.terminees, l.id] });
-    navigator.storage?.persist?.();
     const avis = el("p", { class: "avis", role: "status" });
     const d = l.discussion;
-    afficher([haut(), el("h1", { class: "titre" }, "Pour en parler"),
+    return el("section", { class: "ecran" }, el("h1", { class: "titre" }, "Pour en parler"),
       ...[["À raconter", d.raconter], ["À demander", d.demander], ["À débattre", d.debattre]].map(([t, x]) =>
-        el("section", { class: "bulle", style: couleurs(c) }, el("h2", {}, t), el("p", {}, x))),
+        el("section", { class: "bulle" }, el("h2", {}, t), el("p", {}, x))),
       el("button", { type: "button", class: "second", clic: async () => {
         avis.textContent = await copier(d.approfondir) ? "Question copiée. Colle-la dans ton app Claude." : "La copie n’a pas marché. Réessaie.";
       } }, "Approfondir"), avis,
+      el("a", { class: "bouton", href: `#/c/${c.id}` }, "Terminer"),
       el("h2", { class: "intertitre" }, "Sources"),
-      el("ul", { class: "sources" }, ...l.sources.map(([t, u]) => el("li", {}, el("a", { href: u, target: "_blank", rel: "noopener" }, t)))),
-      bas("Terminer", () => { location.hash = `#/c/${c.id}`; })], { plein: true });
+      el("ul", { class: "sources" }, ...l.sources.map(([t, u]) => el("li", {}, externe(t, u)))));
   }
 
-  couverture();
+  const aller = glisser(piste, etapes, (n) => {
+    barres.setAttribute("aria-label", n ? `Étape ${n} sur ${etapes.length - 1}` : "Couverture");
+    [...barres.children].forEach((b, i) => b.classList.toggle("fait", i < n));
+    haut.classList.toggle("sur-couleur", n === 0);
+    if (n === etapes.length - 1 && !memoire.terminees.includes(l.id)) {
+      garder({ terminees: [...memoire.terminees, l.id] });
+      navigator.storage?.persist?.();
+    }
+  });
+  // Invisibles, pour VoiceOver et le clavier.
+  const cachees = el("div", { class: "cachees" },
+    el("button", { type: "button", clic: () => aller(-1) }, "Écran précédent"),
+    el("button", { type: "button", clic: () => aller(1) }, "Écran suivant"));
+  afficher([haut, piste, cachees], { classe: "lecon", tons: couleurs(c) });
 }
 
 function croix() {

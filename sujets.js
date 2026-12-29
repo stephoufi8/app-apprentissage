@@ -4,7 +4,7 @@ export const CHOISIS = {
   art: ["Le vol de la Joconde en 1911"],
   cinema: ["L’effet Koulechov : comment le montage nous manipule"],
   litterature: ["L’année sans été et la naissance de Frankenstein", "La Disparition, un roman sans la lettre « e »"],
-  architecture: ["Le brutalisme, du béton détesté au béton adoré"],
+  architecture: ["Le brutalisme, du béton détesté au béton adoré", "Montréal, la suite : des bâtiments moins connus", "Habitat 67 en profondeur", "Ernest Cormier, l’architecte de Montréal"],
   politique: ["Le détroit d’Ormuz et le prix de l’essence", "Taïwan et les puces de l’IA"],
   culture: ["La naissance du hip-hop dans le Bronx"],
   general: ["Les câbles sous la mer qui portent internet"],
