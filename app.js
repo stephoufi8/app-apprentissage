@@ -1,8 +1,8 @@
 import { CATEGORIES, texteLisible } from "./couleurs.js";
-import { SUJETS } from "./sujets.js";
+import { SUJETS, CHOISIS } from "./sujets.js";
 import { LECONS } from "./lecons/index.js";
 import { memoire, garder } from "./memoire.js";
-import { chargerVoix, direEcran, arreterVoix, changerMuet, sonQuiz } from "./son.js";
+import { changerMuet, sonQuiz } from "./son.js";
 
 const page = document.querySelector("#page");
 const onglets = document.querySelector("#onglets");
@@ -27,6 +27,7 @@ function dessin(svg) {
 
 const couleurs = (c) => ({ "--fond": c.fond, "--texte": texteLisible(c.fond) });
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+const externe = (texte, href) => el("a", { href, target: "_blank", rel: "noopener" }, texte);
 const lien = (texte, href) => el("a", { class: "retour", href }, texte);
 
 function afficher(contenu, { style = {}, tons = {}, plein = false, onglet = null } = {}) {
@@ -68,7 +69,11 @@ function categorie(id) {
     contenu.push(el("ul", { class: "liste" }, ...lecons.map((l) => el("li", {}, el("a", { href: `#/l/${l.id}` },
       el("span", {}, l.titre), el("small", {}, memoire.terminees.includes(l.id) ? "Vu" : `${l.minutes} min`))))));
   } else {
-    contenu.push(el("p", { class: "note" }, "Pas encore de leçon ici. Choisis les sujets que tu veux voir en premier."));
+    contenu.push(el("p", { class: "note" }, "Pas encore de leçon ici."));
+  }
+  if (CHOISIS[id]) {
+    contenu.push(el("h2", {}, "À venir, choisis par toi"),
+      el("ul", { class: "liste" }, ...CHOISIS[id].map((s) => el("li", {}, el("div", {}, el("span", {}, s))))));
   }
   contenu.push(el("h2", {}, "Sujets proposés"), listeSujets(id));
   contenu.push(el("a", { class: "bouton", href: "#/choisir" }, "Voir tous mes sujets"));
@@ -147,7 +152,7 @@ async function copier(texte) {
 function boutonMuet() {
   const b = el("button", { type: "button", class: "icone" });
   const maj = () => {
-    b.setAttribute("aria-label", memoire.muet ? "Activer la voix et les sons" : "Couper la voix et les sons");
+    b.setAttribute("aria-label", memoire.muet ? "Activer les sons" : "Couper les sons");
     b.innerHTML = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 11v8h5l7 6V5l-7 6z"/>${memoire.muet
       ? '<path d="M20.5 12l6 6M26.5 12l-6 6"/>' : '<path d="M20 11q3 4 0 8M23.5 7.5q6 7.5 0 15"/>'}</svg>`;
   };
@@ -160,9 +165,8 @@ function lecon(id) {
   const l = LECONS.find((x) => x.id === id);
   if (!l) return accueil();
   const c = CATEGORIES.find((x) => x.id === l.categorie);
-  const etapes = [...l.ecrans.map((e, i) => () => ecran(e, i)), ...l.quiz.map((q) => () => question(q)), () => discussion()];
+  const etapes = [...l.ecrans.map((e) => () => ecran(e)), ...l.quiz.map((q) => () => question(q)), () => discussion()];
   let n = 0;
-  chargerVoix(l);
 
   const haut = () => el("header", { class: "haut" },
     el("div", { class: "barres", role: "img", "aria-label": `Étape ${n + 1} sur ${etapes.length}` },
@@ -175,7 +179,6 @@ function lecon(id) {
     el("button", { type: "button", class: "bouton", clic }, texte));
 
   function aller(i) {
-    arreterVoix();
     n = i;
     etapes[n]();
   }
@@ -187,14 +190,27 @@ function lecon(id) {
     { style: couleurs(c), plein: true });
   }
 
-  function ecran(e, i) {
+  function ecran(e) {
     const batiments = l.ecrans.filter((x) => x.annee);
     afficher([haut(),
       e.nom ? el("div", { class: "fiche" }, el("h1", {}, e.nom), el("p", {}, `${e.annee}, ${e.architecte}`)) : null,
       el("p", { class: "lecture" }, e.texte),
-      e.recap ? el("ol", { class: "recap" }, ...batiments.map((b) => el("li", {}, el("b", {}, b.annee), el("span", {}, b.court ?? b.nom, el("small", {}, b.architecte))))) : dessin(e.dessin),
+      e.recap ? el("ol", { class: "recap" }, ...batiments.map((b) => el("li", {}, el("img", { src: b.photo.src, alt: "" }), el("b", {}, b.annee), el("span", {}, b.court ?? b.nom, el("small", {}, b.architecte))))) : e.photo ? images(e) : dessin(e.dessin),
       bas("Continuer", () => aller(n + 1))].filter(Boolean), { plein: true, tons: couleurs(c) });
-    direEcran(i);
+  }
+
+  // Le dessin et la photo côte à côte : on glisse, ou on touche un des deux boutons.
+  function images(e) {
+    const bande = el("div", { class: "bande" }, dessin(e.dessin),
+      el("figure", {}, el("img", { src: e.photo.src, alt: `Photo : ${e.nom}` }), el("figcaption", {},
+        externe(e.photo.auteur, e.photo.page), ", ", externe(e.photo.licence === "CC0" ? "CC0" : `CC ${e.photo.licence}`, e.photo.lienLicence), ", recadrée")));
+    const boutons = ["Dessin", "Photo"].map((t, i) => el("button", { type: "button", "aria-pressed": String(!i), clic: () =>
+      bande.scrollTo({ left: i * bande.scrollWidth, behavior: "smooth" }) }, t));
+    bande.addEventListener("scroll", () => {
+      const vu = Number(bande.scrollLeft > (bande.scrollWidth - bande.clientWidth) / 2);
+      boutons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === vu)));
+    }, { passive: true });
+    return el("div", { class: "images" }, bande, el("div", { class: "choix-image" }, ...boutons));
   }
 
   function question(q) {
@@ -213,7 +229,8 @@ function lecon(id) {
     } }, t));
     const pied = bas("Continuer", () => aller(n + 1));
     pied.querySelector(".bouton").disabled = true;
-    afficher([haut(), el("p", { class: "lecture" }, q.question), el("div", { class: "reponses" }, ...choix), suite, pied], { plein: true });
+    afficher([haut(), el("p", { class: "lecture" }, q.question),
+      ...(q.photo ? [el("img", { class: "photo-quiz", src: q.photo, alt: "Photo du bâtiment à reconnaître" })] : []), el("div", { class: "reponses" }, ...choix), suite, pied], { plein: true });
   }
 
   function discussion() {
@@ -244,7 +261,6 @@ function croix() {
 /* ---------- Navigation ---------- */
 
 function route() {
-  arreterVoix();
   const [, ou, id] = location.hash.split("/");
   if (ou === "c") categorie(id);
   else if (ou === "l") lecon(id);

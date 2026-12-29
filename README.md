@@ -17,12 +17,11 @@ Une app web en français pour iPhone : des leçons illustrées de 5 minutes, à 
 - `couleurs.js` : les catégories et leurs couleurs
 - `sujets.js` : les sujets proposés
 - `memoire.js` : ce que l'iPhone retient
-- `son.js` : la voix et les sons
-- `lecons/` et `audio/` : les leçons, leurs dessins et leur voix
+- `son.js` : les petits sons du quiz
+- `lecons/` et `photos/` : les leçons, leurs dessins et leurs photos
 - `sw.js` : le mode sans internet (changer `VERSION` à chaque mise à jour)
-- `outils/voix.py` : l'enregistrement de la voix
 
 ## Crédits
 
 - Polices Hanken Grotesk et Newsreader, licence SIL OFL
-- Voix Piper « siwis », entraînée sur la [base SIWIS](https://datashare.is.ed.ac.uk/handle/10283/2353), licence CC BY 4.0
+- Photos : Wikimedia Commons, auteur et licence indiqués sous chaque photo dans l'app

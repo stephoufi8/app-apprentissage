@@ -1,48 +1,6 @@
 import { memoire, garder } from "./memoire.js";
 
-const lecteur = new Audio();
-let pistes = [];
-let ecran = -1;
-
-// Charge toute la voix d'avance : Safari lit mal l'audio venu du cache de l'app.
-export function chargerVoix(lecon) {
-  for (const p of pistes) if (p.url) URL.revokeObjectURL(p.url);
-  ecran = -1;
-  pistes = lecon.ecrans.map((_, i) => {
-    const piste = { url: null };
-    fetch(`audio/${lecon.id}/${i + 1}.mp3`)
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
-      .then((b) => {
-        piste.url = URL.createObjectURL(b);
-        if (ecran === i) jouer();
-      })
-      .catch(() => {}); // Sans voix, la leçon se lit quand même.
-    return piste;
-  });
-}
-
-function jouer() {
-  const url = pistes[ecran]?.url;
-  if (memoire.muet || !url) return;
-  lecteur.src = url;
-  lecteur.play().catch(() => {});
-}
-
-export function direEcran(i) {
-  ecran = i;
-  jouer();
-}
-
-export function arreterVoix() {
-  ecran = -1;
-  lecteur.pause();
-}
-
-export function changerMuet() {
-  garder({ muet: !memoire.muet });
-  if (memoire.muet) lecteur.pause();
-  else jouer();
-}
+export const changerMuet = () => garder({ muet: !memoire.muet });
 
 let contexte;
 export function sonQuiz(juste) {

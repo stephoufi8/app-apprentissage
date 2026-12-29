@@ -1,11 +1,11 @@
 // Garde l'app dans l'iPhone pour qu'elle s'ouvre sans internet.
 // Changer VERSION à chaque mise à jour.
 const PREFIXE = "connaissance-";
-const VERSION = PREFIXE + "3";
+const VERSION = PREFIXE + "4";
 const FICHIERS = [
   "./", "style.css", "app.js", "couleurs.js", "sujets.js", "memoire.js", "son.js", "manifest.webmanifest",
   "lecons/index.js", "lecons/montreal.js", "lecons/montreal-dessins.js",
-  ...Array.from({ length: 11 }, (_, i) => `audio/montreal/${i + 1}.mp3`),
+  ...["eglise", "sunlife", "udem", "pvm", "bourse", "habitat", "biosphere", "westmount", "stade"].map((n) => `photos/montreal/${n}.jpg`),
   "polices/hanken-grotesk-latin-wght-normal.woff2",
   "polices/newsreader-latin-wght-normal.woff2",
   "icones/icone-180.png", "icones/icone-192.png", "icones/icone-512.png",

@@ -1,5 +1,16 @@
 import * as d from "./montreal-dessins.js";
 
+const LICENCES = {
+  "CC0": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+  "BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/deed.fr",
+  "BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
+  "BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+};
+const photo = (fichier, auteur, licence, page) => ({
+  src: `photos/montreal/${fichier}.jpg`, auteur, licence,
+  page: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(page)}`, lienLicence: LICENCES[licence],
+});
+
 export default {
   id: "montreal",
   categorie: "architecture",
@@ -9,25 +20,33 @@ export default {
   ecrans: [
     { dessin: d.montreal, texte: "Entre 1958 et 1976, de grands noms de l’architecture mondiale viennent construire à Montréal. La ville leur doit une bonne partie de sa silhouette. Voici neuf bâtiments à reconnaître, du plus ancien au plus récent." },
     { nom: "Basilique Notre-Dame", annee: 1829, architecte: "James O’Donnell", dessin: d.eglise,
-      texte: "C’est la première église néogothique du Bas-Canada. Son architecte, un Irlandais de New York, est protestant. Il se convertit peu avant sa mort, et repose dans la crypte. Les tours, elles, sont finies en 1843." },
+      photo: photo("eglise", "Diego Delso, delso.photo", "BY-SA 4.0", "Basílica_de_Notre-Dame,_Montreal,_Canadá,_2017-08-11,_DD_20-22_HDR.jpg"),
+      texte: "C’est la première église néogothique du Bas-Canada, le Québec de l’époque. L’église est catholique, mais son architecte est protestant. Peu avant de mourir, il change de religion et devient catholique. Il est enterré sous l’église, dans la crypte." },
     { nom: "Édifice Sun Life", annee: 1931, architecte: "Darling et Pearson", dessin: d.assureur,
+      photo: photo("sunlife", "Diego Delso, delso.photo", "BY-SA 4.0", "Edificio_Sun_Life,_Montreal,_Canadá,_2017-08-11,_DD_36.jpg"),
       texte: "À sa fin, c’est le plus grand édifice de l’Empire britannique par sa surface. En juillet 1940, le Royaume-Uni y cache en secret ses titres financiers, dans une voûte creusée trois étages sous terre." },
     { nom: "Université de Montréal, pavillon principal", court: "Université de Montréal", annee: 1943, architecte: "Ernest Cormier", dessin: d.universite,
+      photo: photo("udem", "Kristina D.C. Hoeppner", "BY-SA 2.0", "The_imposing_main_building_of_UdM_in_Montréal_(54237435309).jpg"),
       texte: "Le chantier commence en 1928 et dure quinze ans. À peine terminé, le bâtiment abrite un laboratoire nucléaire secret, où des savants venus d’Europe travaillent pour les Alliés." },
     { nom: "Place Ville Marie", annee: 1962, architecte: "Henry N. Cobb et I. M. Pei", dessin: d.croix,
+      photo: photo("pvm", "Diego Delso, delso.photo", "BY-SA 4.0", "1_Place_Ville-Marie,_Montreal,_Canadá,_2017-08-11,_DD_41.jpg"),
       texte: "Vue du ciel, la tour forme une croix. Les boutiques sous sa place, reliées à la gare Centrale, sont le point de départ du Montréal souterrain. Son phare se voit à environ 50 kilomètres." },
     { nom: "Tour de la Bourse", annee: 1964, architecte: "Luigi Moretti et Pier Luigi Nervi", dessin: d.tour,
+      photo: photo("bourse", "Arild Vågen", "BY-SA 4.0", "Tour_de_la_Bourse_August_2017_01.jpg"),
       texte: "Deux Italiens signent ici la plus haute tour en béton armé du monde, un record qui tient jusqu’en 1968. Le projet prévoyait trois tours identiques. Une seule a été construite." },
     { nom: "Habitat 67", annee: 1967, architecte: "Moshe Safdie", dessin: d.cubes,
+      photo: photo("habitat", "Thomas Ledl", "BY-SA 4.0", "Habitat_67,_southwest_view.jpg"),
       texte: "Au départ, c’est un projet d’étudiant à McGill. L’idée : donner un jardin à chacun, même en ville. Safdie rêvait de 1000 logements. Il en obtient 158, faits de 354 cubes de béton." },
     { nom: "Biosphère", annee: 1967, architecte: "Buckminster Fuller", dessin: d.sphere,
+      photo: photo("biosphere", "Frunze103", "CC0", "Montreal_Biosphere_in_Winter_2016.jpg"),
       texte: "C’est le pavillon des États-Unis à l’Expo 67. En mai 1976, sa peau en acrylique brûle, mais l’acier résiste. La sphère reste abandonnée quatorze ans, puis devient un musée en 1995." },
     { nom: "Westmount Square", annee: 1967, architecte: "Ludwig Mies van der Rohe", dessin: d.tours,
+      photo: photo("westmount", "Jeangagnon", "BY-SA 3.0", "Westmount_Square_01.JPG"),
       texte: "Mies a dirigé le Bauhaus, la célèbre école allemande. Ses tours noires, en métal et en verre fumé, reprennent celles qu’il a construites à Chicago. Aucun décor : la structure suffit." },
     { nom: "Stade olympique", annee: 1976, architecte: "Roger Taillibert", dessin: d.olympique,
+      photo: photo("stade", "Wilfredo Rodríguez", "CC0", "Aerial_view_of_Olympic_Stadium_of_Montreal.jpg"),
       texte: "Sa tour, penchée à 45 degrés, est la plus haute tour inclinée du monde. Prévue pour les Jeux de 1976, elle est finie en 1987. Son coût énorme lui vaut un surnom anglais : the Big Owe, la grosse dette. Elle est remboursée en 2006." },
-    { recap: true, texte: "Les neuf, en un coup d’œil.",
-      dit: "Voilà les neuf bâtiments, en un coup d’œil. Prends un moment pour les relire. Un petit quiz t’attend." },
+    { recap: true, texte: "Les neuf, en un coup d’œil." },
   ],
   quiz: [
     { question: "Lequel a commencé comme un projet d’étudiant ?",
@@ -39,6 +58,9 @@ export default {
     { question: "Qui a dessiné Westmount Square ?",
       choix: ["Mies van der Rohe", "Ernest Cormier", "Roger Taillibert"], bonne: 0,
       explication: "On reconnaît son style : des tours noires, droites, sans aucun décor." },
+    { question: "Tu passes devant ce bâtiment. Lequel est-ce ?", photo: "photos/montreal/bourse.jpg",
+      choix: ["Place Ville Marie", "Westmount Square", "La Tour de la Bourse"], bonne: 2,
+      explication: "Son indice : une tour sombre et étroite, coupée par des bandes, avec une grosse colonne claire à chaque coin." },
     { question: "Combien de tours devait compter la Tour de la Bourse ?",
       choix: ["Une", "Deux", "Trois"], bonne: 2,
       explication: "Le premier plan prévoyait trois tours identiques, disposées en triangle." },
@@ -64,12 +86,4 @@ export default {
     ["Stade olympique, L’Encyclopédie canadienne", "https://thecanadianencyclopedia.ca/fr/article/stade-olympique-de-montreal"],
     ["Stade olympique, Wikipédia (en anglais)", "https://en.wikipedia.org/wiki/Stade_Olympique"],
   ],
-  // Comment la voix doit dire les noms étrangers.
-  prononciation: {
-    "James O’Donnell": "Djèmze O Donèle", "Sun Life": "Seune Laïfe", "Darling et Pearson": "Darlingue et Pirsonne",
-    "Henry N. Cobb et I. M. Pei": "Henri Cobe et Aï Ème Pèye", "Luigi Moretti et Pier Luigi Nervi": "Louidji Moretti et Pière Louidji Nervi",
-    "Moshe Safdie": "Moché Safdi", "Safdie": "Safdi", "McGill": "Mac Guill", "Habitat 67": "Habitat soixante-sept", "Expo 67": "Expo soixante-sept",
-    "Buckminster Fuller": "Beukminsteur Foulleur", "Ludwig Mies van der Rohe": "Loudvig Misse vane dère Roé", "Mies": "Misse",
-    "Westmount Square": "Ouestmonte Skouère", "Bauhaus": "Bao ousse", "the Big Owe": "ze Bigue O",
-  },
 };

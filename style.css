@@ -92,8 +92,20 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .fiche h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 4px; }
 .fiche p { font-size: 1.12rem; font-weight: 550; color: var(--discret); }
 .fiche + .lecture { font-size: 1.35rem; margin-bottom: 16px; }
+.images { margin-bottom: 16px; }
+.bande { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.bande::-webkit-scrollbar { display: none; }
+.bande > * { flex: 0 0 90%; scroll-snap-align: start; margin: 0; }
+.bande figure { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 346 / 320; max-height: 46dvh; }
+.bande img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bande figcaption { position: absolute; inset: auto 0 0; padding: 8px 14px; font-size: .8rem; background: rgb(0 0 0 / .62); color: #FFF; }
+.choix-image { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.choix-image button { min-height: 44px; padding: 0 22px; border-radius: 22px; font-weight: 600; }
+.choix-image [aria-pressed="true"] { background: var(--fond); color: var(--texte); }
 .recap { list-style: none; padding: 0; margin-bottom: 16px; }
-.recap li { display: flex; gap: 18px; padding: 9px 0; border-top: 1.5px solid var(--trait); }
+.recap img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+.photo-quiz { width: 100%; aspect-ratio: 4 / 3; max-height: 34dvh; object-fit: cover; border-radius: 22px; margin-bottom: 16px; }
+.recap li { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-top: 1.5px solid var(--trait); }
 .recap b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .recap span { font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
 .recap small { display: block; font-size: 1rem; font-weight: 450; }
